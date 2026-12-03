@@ -3,6 +3,7 @@ package tr.edu.sakarya.bil002.blackbox;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -200,5 +201,25 @@ class DurumGecisTest extends ApiTestTabani {
                 () -> assertEquals(200, k4),
                 () -> assertEquals("CLOSED", durum(hesapNo)),                                 // R-7.4 son durum
                 () -> assertEquals(0, gecmis(hesapNo).size(), "durum değişiklikleri kayıt oluşturmaz (§6)"));
+    }
+
+    // R-3.3: CLOSED hesaptan çekim reddedilir (§7: 409). Rapor: H-10
+    // ST-18'de CLOSED hesabın bakiyesi 0 olduğu için 409 ile 422 (yetersiz bakiye) aynı anda geçerliydi; belge öncelik
+    // vermiyor. Burada bakiyeli bir CLOSED hesap gerekiyor. Böyle bir hesap ancak H-08 sayesinde oluşabiliyor, bu yüzden
+    // hazırlık başarısız olursa (H-08 düzelmişse) test kırmızı değil ATLANMIŞ sayılır: bir hata diğerini maskelemesin.
+    @Tag("hata")
+    @Test
+    @DisplayName("ST-24: CLOSED (bakiyesi 100) hesaptan çekim → 409, bakiye aynı")
+    void st24_bakiyeliKapaliHesaptanCekim_reddedilmeli() {
+        String hesapNo = hesapAc("STANDARD", "100");
+        hesapIslemi(hesapNo, "close");
+        assumeTrue("CLOSED".equals(durum(hesapNo)), "hazırlık: bakiyeli hesap kapatılamadı (H-08 yok), test atlandı");
+
+        Yanit yanit = paraCek(hesapNo, "10");
+
+        assertAll(
+                () -> assertEquals(409, yanit.durum(), "ST-24 " + yanit.ham()), // R-3.3, §4.3
+                () -> assertEquals(100.0, bakiye(hesapNo), 0.001, "ST-24"),     // G-4
+                () -> assertEquals("CLOSED", durum(hesapNo), "ST-24"));
     }
 }
