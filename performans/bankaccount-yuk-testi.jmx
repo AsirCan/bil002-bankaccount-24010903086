@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  BIL 002 · BankAccount API yük ve eşzamanlılık testi (canlı servis)
+  BIL 002 · BankAccount API yük ve eşzamanlılık testi
+  Varsayılan hedef: YEREL uygulama (mvn spring-boot:run → http://localhost:8080, şablondaki src/main kodu).
   Çalıştırma (GUI değil, komut satırı):
-    jmeter -n -t performans/bankaccount-yuk-testi.jmx -Jtoken=<TOKEN> -Jjmeter.save.saveservice.url=false
-           -l performans/sonuclar/sonuc.csv -e -o performans/sonuclar/html
-  GİZLİLİK: token bu dosyada YOK. ${__P(token)} ile komut satırından gelir.
+    jmeter -n -t performans/bankaccount-yuk-testi.jmx -Jjmeter.save.saveservice.url=false
+           -l performans/sonuclar/yerel/sonuc.csv -e -o performans/sonuclar/yerel/html
+  İsteğe bağlı canlı servis: -Jprotocol=https -Jhost=lab.mykucukkara.com -Jport=443 -Jonek=/s/<TOKEN>
+  GİZLİLİK: token bu dosyada YOK, yalnızca komut satırından (-Jonek) gelir.
   Senaryolar sırayla koşar (serialize_threadgroups):
     S1 yük: 50 kullanıcı × 60 sn, aynı hesaba 1 TL yatırma + bakiye sorgulama
     S2 eşzamanlı transfer: 20 kullanıcı × 30 sn, iki hesap arasında karşılıklı 10 TL (G-5)
@@ -18,14 +20,9 @@
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
         <collectionProp name="Arguments.arguments">
-          <elementProp name="TOKEN" elementType="Argument">
-            <stringProp name="Argument.name">TOKEN</stringProp>
-            <stringProp name="Argument.value">${__P(token,)}</stringProp>
-            <stringProp name="Argument.metadata">=</stringProp>
-          </elementProp>
           <elementProp name="TEMEL" elementType="Argument">
             <stringProp name="Argument.name">TEMEL</stringProp>
-            <stringProp name="Argument.value">/s/${__P(token,)}/api</stringProp>
+            <stringProp name="Argument.value">${__P(onek,)}/api</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
         </collectionProp>
@@ -33,9 +30,9 @@
     </TestPlan>
     <hashTree>
       <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP İstek Varsayılanları">
-        <stringProp name="HTTPSampler.protocol">https</stringProp>
-        <stringProp name="HTTPSampler.domain">${__P(host,lab.mykucukkara.com)}</stringProp>
-        <stringProp name="HTTPSampler.port">443</stringProp>
+        <stringProp name="HTTPSampler.protocol">${__P(protocol,http)}</stringProp>
+        <stringProp name="HTTPSampler.domain">${__P(host,localhost)}</stringProp>
+        <stringProp name="HTTPSampler.port">${__P(port,8080)}</stringProp>
         <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
         <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
         <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
