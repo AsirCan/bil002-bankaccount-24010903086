@@ -29,7 +29,6 @@
 | API-25 | Dondurmayı kaldır (zaten ACTIVE) → 409 | POST | 409 | 409 | 1/1 | ✔ |
 | API-26 | Kapat (bakiyesi var) → 409 | POST | 409 | 200 | 0/1 | ✘ HTTP 409 |
 | API-27 | Kapat (bakiye 0) → 200, CLOSED | POST | 200 | 200 | 2/2 | ✔ |
-| API-27 | Kapat (bakiye 0) → 200, CLOSED | POST | 200 | 200 | 2/2 | ✔ |
 | API-28 | Kapat (olmayan hesap) → 404 | POST | 404 | 404 | 1/1 | ✔ |
 
-**Toplam:** 29 istek · 23 geçti · 6 kaldı
+**Toplam:** 28 istek · 22 geçti · 6 kaldı

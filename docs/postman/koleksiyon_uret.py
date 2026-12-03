@@ -105,12 +105,15 @@ istek("API-24", "Dondurmayı kaldır → 200, ACTIVE", "POST", "/api/accounts/{{
       [kod(200), 'pm.test("ACTIVE", () => pm.expect(pm.response.json().status).to.eql("ACTIVE"));'])
 istek("API-25", "Dondurmayı kaldır (zaten ACTIVE) → 409", "POST", "/api/accounts/{{hesapNo}}/unfreeze", None, [kod(409)])
 istek("API-26", "Kapat (bakiyesi var) → 409", "POST", "/api/accounts/{{hesapNo}}/close", None, [kod(409)])
-istek("API-27", "Kapat (bakiye 0) → 200, CLOSED", "POST", "/api/accounts/{{hedefNo}}/close", None,
+istek("API-27", "Kapat (bakiye 0) → 200, CLOSED", "POST", "/api/accounts/{{sifirNo}}/close", None,
       [kod(200), 'pm.test("CLOSED", () => pm.expect(pm.response.json().status).to.eql("CLOSED"));'],
-      on_betik=['// Hedef hesabın bakiyesi transferden sonra 100: önce sıfırlansın diye 100 çekilir',
-                'pm.sendRequest({ url: pm.environment.get("baseUrl") + "/api/accounts/" + pm.environment.get("hedefNo") + "/withdraw",',
+      on_betik=['// Bakiyesi gerçekten 0 olan YENİ bir hesap açılır (sifirNo). Önceki sürüm hedef hesaptan tam bakiyeyi',
+                '// çekip kapatıyordu; uygulamada H-06 çekimi, H-08 de bakiyeli kapatmayı geçirdiği için test yanlış',
+                '// sebeple yeşil kalıyordu (hata maskeleme). Her test tek bir kurala dayanmalı.',
+                'pm.sendRequest({ url: pm.environment.get("baseUrl") + "/api/accounts",',
                 '  method: "POST", header: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },',
-                '  body: { mode: "raw", raw: JSON.stringify({ amount: 100 }) } });'])
+                '  body: { mode: "raw", raw: JSON.stringify({ ownerName: "Postman Sıfır", accountType: "STANDARD", initialBalance: 0 }) } },',
+                '  (hata, yanit) => pm.environment.set("sifirNo", yanit.json().accountNumber));'])
 istek("API-28", "Kapat (olmayan hesap) → 404", "POST", "/api/accounts/9999999999/close", None, [kod(404)])
 
 koleksiyon = {

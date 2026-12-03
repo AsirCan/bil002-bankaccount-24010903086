@@ -1149,10 +1149,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// Hedef hesabın bakiyesi transferden sonra 100: önce sıfırlansın diye 100 çekilir",
-              "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/api/accounts/\" + pm.environment.get(\"hedefNo\") + \"/withdraw\",",
+              "// Bakiyesi gerçekten 0 olan YENİ bir hesap açılır (sifirNo). Önceki sürüm hedef hesaptan tam bakiyeyi",
+              "// çekip kapatıyordu; uygulamada H-06 çekimi, H-08 de bakiyeli kapatmayı geçirdiği için test yanlış",
+              "// sebeple yeşil kalıyordu (hata maskeleme). Her test tek bir kurala dayanmalı.",
+              "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/api/accounts\",",
               "  method: \"POST\", header: { \"Content-Type\": \"application/json\", \"User-Agent\": \"Mozilla/5.0\" },",
-              "  body: { mode: \"raw\", raw: JSON.stringify({ amount: 100 }) } });"
+              "  body: { mode: \"raw\", raw: JSON.stringify({ ownerName: \"Postman Sıfır\", accountType: \"STANDARD\", initialBalance: 0 }) } },",
+              "  (hata, yanit) => pm.environment.set(\"sifirNo\", yanit.json().accountNumber));"
             ]
           }
         }
@@ -1170,14 +1173,14 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/accounts/{{hedefNo}}/close",
+          "raw": "{{baseUrl}}/api/accounts/{{sifirNo}}/close",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
             "accounts",
-            "{{hedefNo}}",
+            "{{sifirNo}}",
             "close"
           ]
         }

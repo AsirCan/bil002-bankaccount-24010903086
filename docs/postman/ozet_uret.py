@@ -8,8 +8,13 @@ veri = json.load(open(kaynak, encoding="utf-8"))
 satirlar = [f"# {baslik}", "", "| Test ID | İstek | Metot | Beklenen | Gerçekleşen kod | Doğrulama | Sonuç |",
             "|---|---|---|---|---|---|---|"]
 toplam = basarisiz = 0
+gorulen = set()
 for ex in veri["run"]["executions"]:
     ad = ex["item"]["name"]
+    # Ön betikte pm.sendRequest kullanan istek (API-27) newman çıktısında iki kez görünür; bir kez say.
+    if ad in gorulen:
+        continue
+    gorulen.add(ad)
     test_id, _, aciklama = ad.partition(": ")
     metot = ex["request"]["method"]
     gercek = ex.get("response", {}).get("code", "-")
