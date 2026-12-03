@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.ResultActions;
  * MockMvc isteği Spring MVC katmanına doğrudan verir (controller → servis → repository → H2).
  * Her endpoint için en az bir başarılı ve bir hatalı istek: durum kodu + JSON gövdesi doğrulanır.
  * Hatayı yakalayan doğrulamalar AYRI metotlardadır ki @hata etiketi yalnızca onlara konabilsin.
- * Test ID'leri Postman koleksiyonuyla (docs/postman) aynıdır.
+ * Test ID önekleri MVC-xx; Postman koleksiyonundaki istekler ayrıca API-xx ile numaralıdır.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
@@ -54,7 +54,7 @@ class AccountControllerIntegrationTest {
     // R-10.2: hesap mevcut değilse 404 Not Found döner. Rapor: H-01
     @Tag("hata")
     @Test
-    @DisplayName("API-07: GET /api/accounts/{olmayan} → 404 ve §7 hata gövdesi")
+    @DisplayName("MVC-07: GET /api/accounts/{olmayan} → 404 ve §7 hata gövdesi")
     void getAccount_bulunamayan_404Donmeli() throws Exception {
         mockMvc.perform(get("/api/accounts/" + OLMAYAN))
                 .andExpect(status().isNotFound())
@@ -62,7 +62,7 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-01: POST /api/accounts geçerli → 201 ve hesap JSON'u")
+    @DisplayName("MVC-01: POST /api/accounts geçerli → 201 ve hesap JSON'u")
     void createAccount_gecerliIstek_201Donmeli() throws Exception {
         postJson("/api/accounts", "{\"ownerName\":\"Ayşe\",\"accountType\":\"PREMIUM\",\"initialBalance\":250.5}")
                 .andExpect(status().isCreated())
@@ -74,7 +74,7 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-08: POST deposit aktif hesap → 200 ve güncel bakiye")
+    @DisplayName("MVC-08: POST deposit aktif hesap → 200 ve güncel bakiye")
     void deposit_aktifHesap_200Donmeli() throws Exception {
         String no = hesapAc("STANDARD", "1000");
 
@@ -88,14 +88,14 @@ class AccountControllerIntegrationTest {
     // R-1.4: negatif başlangıç bakiyesi reddedilir (§7: 400). Rapor: H-02
     @Tag("hata")
     @Test
-    @DisplayName("API-02: POST /api/accounts negatif başlangıç bakiyesi → 400")
+    @DisplayName("MVC-02: POST /api/accounts negatif başlangıç bakiyesi → 400")
     void api02_hesapAc_negatifBakiye_400() throws Exception {
         postJson("/api/accounts", "{\"ownerName\":\"Ali\",\"accountType\":\"STANDARD\",\"initialBalance\":-0.01}")
                 .andExpect(status().isBadRequest());
     }
 
     @Test
-    @DisplayName("API-03: POST /api/accounts geçersiz tür → 400 ve §7 hata gövdesi")
+    @DisplayName("MVC-03: POST /api/accounts geçersiz tür → 400 ve §7 hata gövdesi")
     void api03_hesapAc_gecersizTur_400() throws Exception {
         postJson("/api/accounts", "{\"ownerName\":\"Ali\",\"accountType\":\"GOLD\"}")
                 .andExpect(status().isBadRequest())
@@ -107,13 +107,13 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-03b: POST /api/accounts bozuk JSON → 400")
+    @DisplayName("MVC-03b: POST /api/accounts bozuk JSON → 400")
     void api03b_hesapAc_bozukJson_400() throws Exception {
         postJson("/api/accounts", "{\"ownerName\": ").andExpect(status().isBadRequest());
     }
 
     @Test
-    @DisplayName("API-05: GET /api/accounts → 200 ve dizi")
+    @DisplayName("MVC-05: GET /api/accounts → 200 ve dizi")
     void api05_tumHesaplar_200() throws Exception {
         hesapAc("STANDARD", "1");
 
@@ -123,7 +123,7 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-06: GET /api/accounts/{no} var → 200 ve hesap")
+    @DisplayName("MVC-06: GET /api/accounts/{no} var → 200 ve hesap")
     void api06_hesapSorgula_200() throws Exception {
         String no = hesapAc("STANDARD", "10");
 
@@ -135,7 +135,7 @@ class AccountControllerIntegrationTest {
     // ===================== Yatırma / çekme =====================
 
     @Test
-    @DisplayName("API-09: POST deposit limit üstü → 422")
+    @DisplayName("MVC-09: POST deposit limit üstü → 422")
     void api09_yatirma_limitUstu_422() throws Exception {
         String no = hesapAc("STANDARD", "1000");
 
@@ -145,7 +145,7 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-09b: POST deposit eksik amount / gövdesiz → 400")
+    @DisplayName("MVC-09b: POST deposit eksik amount / gövdesiz → 400")
     void api09b_yatirma_eksikAlan_400() throws Exception {
         String no = hesapAc("STANDARD", "1000");
 
@@ -154,7 +154,7 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-10: POST deposit FROZEN hesap → 409")
+    @DisplayName("MVC-10: POST deposit FROZEN hesap → 409")
     void api10_yatirma_dondurulmus_409() throws Exception {
         String no = hesapAc("STANDARD", "100");
         mockMvc.perform(post("/api/accounts/" + no + "/freeze"));
@@ -164,7 +164,7 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-11: POST withdraw geçerli → 200 ve güncel bakiye")
+    @DisplayName("MVC-11: POST withdraw geçerli → 200 ve güncel bakiye")
     void api11_cekme_200() throws Exception {
         String no = hesapAc("STANDARD", "1000");
 
@@ -174,7 +174,7 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-12: POST withdraw olmayan hesap → 404")
+    @DisplayName("MVC-12: POST withdraw olmayan hesap → 404")
     void api12_cekme_olmayanHesap_404() throws Exception {
         postJson("/api/accounts/" + OLMAYAN + "/withdraw", "{\"amount\":200}")
                 .andExpect(status().isNotFound()); // R-3.1
@@ -185,7 +185,7 @@ class AccountControllerIntegrationTest {
     // R-8.3: 2500,50 × 0,05 / 12 = 10,42 → yeni bakiye 2510,92 (belgedeki örnek). Rapor: H-04
     @Tag("hata")
     @Test
-    @DisplayName("API-13: POST interest PREMIUM 2500,50 → 200 ve bakiye 2510,92")
+    @DisplayName("MVC-13: POST interest PREMIUM 2500,50 → 200 ve bakiye 2510,92")
     void api13_faiz_kurusluSonuc_200() throws Exception {
         String no = hesapAc("PREMIUM", "2500.50");
 
@@ -195,7 +195,7 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-14: POST interest FROZEN → 409")
+    @DisplayName("MVC-14: POST interest FROZEN → 409")
     void api14_faiz_dondurulmus_409() throws Exception {
         String donuk = hesapAc("STANDARD", "100");
         mockMvc.perform(post("/api/accounts/" + donuk + "/freeze"));
@@ -207,7 +207,7 @@ class AccountControllerIntegrationTest {
     // ===================== İşlem geçmişi =====================
 
     @Test
-    @DisplayName("API-18/19: GET transactions → 200 en yeni önce, olmayan → 404")
+    @DisplayName("MVC-18/19: GET transactions → 200 en yeni önce, olmayan → 404")
     void api18_19_islemGecmisi() throws Exception {
         String no = hesapAc("STANDARD", "100");
         postJson("/api/accounts/" + no + "/deposit", "{\"amount\":10}");
@@ -225,7 +225,7 @@ class AccountControllerIntegrationTest {
     // ===================== Durum geçişleri =====================
 
     @Test
-    @DisplayName("API-22: POST freeze ACTIVE → 200 FROZEN")
+    @DisplayName("MVC-22: POST freeze ACTIVE → 200 FROZEN")
     void api22_dondurma_200() throws Exception {
         String no = hesapAc("STANDARD", "100");
 
@@ -238,7 +238,7 @@ class AccountControllerIntegrationTest {
     // R-5.1: zaten FROZEN olan hesap için dondurma reddedilir (§7: 409). Rapor: H-09
     @Tag("hata")
     @Test
-    @DisplayName("API-23: POST freeze zaten FROZEN → 409")
+    @DisplayName("MVC-23: POST freeze zaten FROZEN → 409")
     void api23_dondurma_tekrar_409() throws Exception {
         String no = hesapAc("STANDARD", "100");
         mockMvc.perform(post("/api/accounts/" + no + "/freeze"));
@@ -249,7 +249,7 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-24/25: POST unfreeze FROZEN → 200 ACTIVE, ACTIVE → 409")
+    @DisplayName("MVC-24/25: POST unfreeze FROZEN → 200 ACTIVE, ACTIVE → 409")
     void api24_25_dondurmaKaldirma() throws Exception {
         String no = hesapAc("STANDARD", "100");
         mockMvc.perform(post("/api/accounts/" + no + "/freeze"));
@@ -264,7 +264,7 @@ class AccountControllerIntegrationTest {
     // R-7.2: bakiyesi olan hesap kapatılamaz (§7: 409). Rapor: H-08
     @Tag("hata")
     @Test
-    @DisplayName("API-26: POST close bakiyesi 0,01 olan hesap → 409")
+    @DisplayName("MVC-26: POST close bakiyesi 0,01 olan hesap → 409")
     void api26_kapatma_bakiyeli_409() throws Exception {
         String bakiyeli = hesapAc("STANDARD", "0.01");
 
@@ -273,7 +273,7 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-27: POST close bakiye 0 → 200 CLOSED")
+    @DisplayName("MVC-27: POST close bakiye 0 → 200 CLOSED")
     void api27_kapatma_bakiyeSifir_200() throws Exception {
         String sifir = hesapAc("STANDARD", "0");
 

@@ -42,7 +42,7 @@ class TransactionControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-15: POST transfer geçerli → 200 ve başarı mesajı, iki bakiye güncel")
+    @DisplayName("MVC-15: POST transfer geçerli → 200 ve başarı mesajı, iki bakiye güncel")
     void api15_transfer_200() throws Exception {
         String a = hesapAc("1000");
         String b = hesapAc("0");
@@ -60,7 +60,7 @@ class TransactionControllerIntegrationTest {
     // R-4.4: aynı hesaba transfer reddedilir (§7: 400). Rapor: H-12
     @Tag("hata")
     @Test
-    @DisplayName("API-16: POST transfer aynı hesap → 400")
+    @DisplayName("MVC-16: POST transfer aynı hesap → 400")
     void api16_transfer_ayniHesap_400() throws Exception {
         String a = hesapAc("1000");
 
@@ -68,7 +68,7 @@ class TransactionControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-17: POST transfer sıfır tutar / eksik alan → 400")
+    @DisplayName("MVC-17: POST transfer sıfır tutar / eksik alan → 400")
     void api17_transfer_gecersizGirdi_400() throws Exception {
         String a = hesapAc("1000");
 
@@ -80,7 +80,7 @@ class TransactionControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-15b: POST transfer olmayan hedef → 404")
+    @DisplayName("MVC-15b: POST transfer olmayan hedef → 404")
     void api15b_transfer_404() throws Exception {
         transfer(hesapAc("1000"), "9999999999", "10").andExpect(status().isNotFound());
     }
@@ -88,7 +88,7 @@ class TransactionControllerIntegrationTest {
     // R-4.3: hedef hesap FROZEN ise transfer reddedilir (§7: 409). Rapor: H-11
     @Tag("hata")
     @Test
-    @DisplayName("API-15c: POST transfer hedef FROZEN → 409")
+    @DisplayName("MVC-15c: POST transfer hedef FROZEN → 409")
     void api15c_transfer_409() throws Exception {
         String a = hesapAc("1000");
         String b = hesapAc("0");
@@ -98,13 +98,13 @@ class TransactionControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("API-15d: POST transfer yetersiz bakiye → 422")
+    @DisplayName("MVC-15d: POST transfer yetersiz bakiye → 422")
     void api15d_transfer_422() throws Exception {
         transfer(hesapAc("10"), hesapAc("0"), "10.01").andExpect(status().isUnprocessableEntity());
     }
 
     @Test
-    @DisplayName("API-20/21: GET /api/transactions/{no} → 200, olmayan → 404")
+    @DisplayName("MVC-20/21: GET /api/transactions/{no} → 200, olmayan → 404")
     void api20_21_gecmisAlternatifYol() throws Exception {
         String a = hesapAc("100");
         String b = hesapAc("0");
