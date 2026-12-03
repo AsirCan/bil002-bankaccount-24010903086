@@ -5,6 +5,8 @@ on:
     branches: [ main, develop ]
   pull_request:
     branches: [ main, develop ]
+  # EK (öğrenci): Actions sekmesinden elle de çalıştırılabilsin
+  workflow_dispatch:
 
 jobs:
   test-and-report:
@@ -99,4 +101,21 @@ jobs:
         with:
           name: checkstyle-report
           path: target/checkstyle-result.xml
+          if-no-files-found: warn
+
+      # ---------------- EK ADIMLAR (öğrenci) — şablondaki adımlar değiştirilmedi ----------------
+
+      # İkinci statik analiz aracı (bilgi amaçlı): bulgular pipeline'ı kırmızıya çevirmez.
+      # Özet: docs/statik/pmd-bulgular.md (Rapor Bölüm 1)
+      - name: PMD statik analiz (bilgi amaçlı)
+        if: always()
+        continue-on-error: true
+        run: mvn -B pmd:pmd
+
+      - name: PMD raporunu yükle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pmd-report
+          path: target/pmd.xml
           if-no-files-found: warn
