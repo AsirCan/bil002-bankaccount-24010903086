@@ -1,36 +1,45 @@
 package tr.edu.sakarya.bil002.controller;
 
 import java.util.List;
+import java.util.Map;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import tr.edu.sakarya.bil002.dto.TransferRequest;
-import tr.edu.sakarya.bil002.dto.TransferResponse;
-import tr.edu.sakarya.bil002.model.Transaction;
-import tr.edu.sakarya.bil002.service.TransactionService;
 
-/** Transfer ve işlem geçmişi (alternatif yol) uç noktaları. */
+import tr.edu.sakarya.bil002.dto.TransferRequest;
+import tr.edu.sakarya.bil002.model.Transaction;
+import tr.edu.sakarya.bil002.service.AccountService;
+
 @RestController
-@RequestMapping("/api/transactions")
+@RequestMapping(value = "/api/transactions", produces = MediaType.APPLICATION_JSON_VALUE)
 public class TransactionController {
 
-    private final TransactionService transactionService;
+    private final AccountService accountService;
 
-    public TransactionController(TransactionService transactionService) {
-        this.transactionService = transactionService;
+    public TransactionController(AccountService accountService) {
+        this.accountService = accountService;
     }
 
     @PostMapping("/transfer")
-    public TransferResponse transfer(@RequestBody TransferRequest request) {
-        transactionService.transfer(request.fromAccount(), request.toAccount(), request.amount());
-        return new TransferResponse("Transfer başarılı", request.fromAccount(), request.toAccount(), request.amount());
+    public ResponseEntity<Map<String, Object>> transfer(@Valid @RequestBody TransferRequest request) {
+        accountService.transfer(request.getFromAccount(), request.getToAccount(), request.getAmount());
+        return ResponseEntity.ok(Map.of(
+                "message", "Transfer başarılı",
+                "fromAccount", request.getFromAccount(),
+                "toAccount", request.getToAccount(),
+                "amount", request.getAmount()));
     }
 
     @GetMapping("/{accountNumber}")
-    public List<Transaction> history(@PathVariable String accountNumber) {
-        return transactionService.getHistory(accountNumber);
+    public ResponseEntity<List<Transaction>> getHistory(@PathVariable String accountNumber) {
+        return ResponseEntity.ok(accountService.getTransactionHistory(accountNumber));
     }
 }

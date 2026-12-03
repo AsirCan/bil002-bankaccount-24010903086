@@ -1,16 +1,26 @@
-# Derleme çıktısı
 target/
+!.mvn/wrapper/maven-wrapper.jar
 
-# IDE dosyaları
+### IDE ###
 .idea/
 *.iml
+*.iws
+*.ipr
 .vscode/
+.classpath
+.project
+.settings/
+.factorypath
+bin/
 
-# İşletim sistemi
+### OS ###
 .DS_Store
 Thumbs.db
 
-# GİZLİ: canlı servis token'ı içeren yerel ayarlar ASLA commit edilmez
+### Log ###
+*.log
+
+### GİZLİ: canlı servis token'ı içeren yerel ayarlar ASLA commit edilmez ###
 canli.properties
 .env
 *.postman_environment.json

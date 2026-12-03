@@ -1,22 +1,67 @@
 package tr.edu.sakarya.bil002.model;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Hesap (Veri modeli 2.1). Para tutarları {@link BigDecimal}: double'daki
- * yuvarlama hatalarından (0.1 + 0.2 = 0.30000000000000004) kaçınmak için.
- */
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "accounts")
 public class Account {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 10)
     private String accountNumber;
+
+    @Column(nullable = false)
     private String ownerName;
-    private BigDecimal balance = BigDecimal.ZERO;
+
+    @Column(nullable = false)
+    private Double balance = 0.0;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private AccountStatus status = AccountStatus.ACTIVE;
-    private AccountType accountType;
+
+    @Column(nullable = false)
+    private String accountType;
+
     private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
+
+    public Account() {
+    }
+
+    public Account(String accountNumber, String ownerName, String accountType, Double balance) {
+        this.accountNumber = accountNumber;
+        this.ownerName = ownerName;
+        this.accountType = accountType;
+        this.balance = balance;
+    }
+
+    @PrePersist
+    void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
 
     public Long getId() {
         return id;
@@ -42,11 +87,11 @@ public class Account {
         this.ownerName = ownerName;
     }
 
-    public BigDecimal getBalance() {
+    public Double getBalance() {
         return balance;
     }
 
-    public void setBalance(BigDecimal balance) {
+    public void setBalance(Double balance) {
         this.balance = balance;
     }
 
@@ -58,11 +103,11 @@ public class Account {
         this.status = status;
     }
 
-    public AccountType getAccountType() {
+    public String getAccountType() {
         return accountType;
     }
 
-    public void setAccountType(AccountType accountType) {
+    public void setAccountType(String accountType) {
         this.accountType = accountType;
     }
 

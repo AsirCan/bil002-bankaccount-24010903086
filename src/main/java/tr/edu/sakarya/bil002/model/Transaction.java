@@ -1,22 +1,64 @@
 package tr.edu.sakarya.bil002.model;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * İşlem kaydı (Veri modeli 2.2). Ne zaman oluşturulacağı Gereksinimler §6'da.
- * amount = istenen tutar · balanceAfter = işlemden sonraki bakiye (FAILED'de değişmemiş bakiye).
- */
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "transactions")
 public class Transaction {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 10)
     private String accountNumber;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private TransactionType type;
-    private BigDecimal amount;
-    private BigDecimal balanceAfter;
+
+    @Column(nullable = false)
+    private Double amount;
+
+    private Double balanceAfter;
+
     private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private TransactionStatus status;
+
     private LocalDateTime timestamp;
+
+    public Transaction() {
+    }
+
+    public Transaction(String accountNumber, TransactionType type, Double amount, Double balanceAfter,
+                       String description, TransactionStatus status) {
+        this.accountNumber = accountNumber;
+        this.type = type;
+        this.amount = amount;
+        this.balanceAfter = balanceAfter;
+        this.description = description;
+        this.status = status;
+    }
+
+    @PrePersist
+    void onCreate() {
+        if (this.timestamp == null) {
+            this.timestamp = LocalDateTime.now();
+        }
+    }
 
     public Long getId() {
         return id;
@@ -42,19 +84,19 @@ public class Transaction {
         this.type = type;
     }
 
-    public BigDecimal getAmount() {
+    public Double getAmount() {
         return amount;
     }
 
-    public void setAmount(BigDecimal amount) {
+    public void setAmount(Double amount) {
         this.amount = amount;
     }
 
-    public BigDecimal getBalanceAfter() {
+    public Double getBalanceAfter() {
         return balanceAfter;
     }
 
-    public void setBalanceAfter(BigDecimal balanceAfter) {
+    public void setBalanceAfter(Double balanceAfter) {
         this.balanceAfter = balanceAfter;
     }
 

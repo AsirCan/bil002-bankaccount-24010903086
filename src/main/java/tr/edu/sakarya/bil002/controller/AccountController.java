@@ -1,93 +1,89 @@
 package tr.edu.sakarya.bil002.controller;
 
 import java.util.List;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tr.edu.sakarya.bil002.dto.AmountRequest;
-import tr.edu.sakarya.bil002.dto.CreateAccountRequest;
+
+import tr.edu.sakarya.bil002.dto.AccountCreateRequest;
+import tr.edu.sakarya.bil002.dto.DepositRequest;
+import tr.edu.sakarya.bil002.dto.WithdrawRequest;
 import tr.edu.sakarya.bil002.model.Account;
-import tr.edu.sakarya.bil002.dto.AccountSummary;
 import tr.edu.sakarya.bil002.model.Transaction;
 import tr.edu.sakarya.bil002.service.AccountService;
-import tr.edu.sakarya.bil002.service.TransactionService;
 
-/**
- * Hesap uç noktaları (API Referansı). Controller'da iş kuralı YOK:
- * sadece HTTP isteğini servise çevirir, sonucu JSON olarak döndürür.
- * Hatalar GlobalExceptionHandler'da HTTP koduna çevrilir.
- */
 @RestController
-@RequestMapping("/api/accounts")
+@RequestMapping(value = "/api/accounts", produces = MediaType.APPLICATION_JSON_VALUE)
 public class AccountController {
 
     private final AccountService accountService;
-    private final TransactionService transactionService;
 
-    public AccountController(AccountService accountService, TransactionService transactionService) {
+    public AccountController(AccountService accountService) {
         this.accountService = accountService;
-        this.transactionService = transactionService;
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)                                   // 201 Created
-    public Account create(@RequestBody CreateAccountRequest request) {
-        return accountService.createAccount(request.ownerName(), request.accountType(), request.initialBalance());
+    public ResponseEntity<Account> createAccount(@RequestBody AccountCreateRequest request) {
+        Account account = accountService.createAccount(request.getOwnerName(), request.getAccountType(),
+                request.getInitialBalance());
+        return ResponseEntity.status(HttpStatus.CREATED).body(account);
     }
 
     @GetMapping
-    public List<Account> list() {
-        return accountService.getAllAccounts();
+    public ResponseEntity<List<Account>> getAllAccounts() {
+        return ResponseEntity.ok(accountService.getAllAccounts());
     }
 
     @GetMapping("/{accountNumber}")
-    public Account get(@PathVariable String accountNumber) {
-        return accountService.getAccount(accountNumber);
+    public ResponseEntity<Account> getAccount(@PathVariable String accountNumber) {
+        return accountService.findAccount(accountNumber)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.ok(null));
     }
 
     @PostMapping("/{accountNumber}/deposit")
-    public Account deposit(@PathVariable String accountNumber, @RequestBody AmountRequest request) {
-        return accountService.deposit(accountNumber, request.amount());
+    public ResponseEntity<Account> deposit(@PathVariable String accountNumber,
+                                           @Valid @RequestBody DepositRequest request) {
+        return ResponseEntity.ok(accountService.deposit(accountNumber, request.getAmount()));
     }
 
     @PostMapping("/{accountNumber}/withdraw")
-    public Account withdraw(@PathVariable String accountNumber, @RequestBody AmountRequest request) {
-        return accountService.withdraw(accountNumber, request.amount());
+    public ResponseEntity<Account> withdraw(@PathVariable String accountNumber,
+                                            @Valid @RequestBody WithdrawRequest request) {
+        return ResponseEntity.ok(accountService.withdraw(accountNumber, request.getAmount()));
     }
 
     @PostMapping("/{accountNumber}/freeze")
-    public Account freeze(@PathVariable String accountNumber) {
-        return accountService.freeze(accountNumber);
+    public ResponseEntity<Account> freeze(@PathVariable String accountNumber) {
+        return ResponseEntity.ok(accountService.freezeAccount(accountNumber));
     }
 
     @PostMapping("/{accountNumber}/unfreeze")
-    public Account unfreeze(@PathVariable String accountNumber) {
-        return accountService.unfreeze(accountNumber);
+    public ResponseEntity<Account> unfreeze(@PathVariable String accountNumber) {
+        return ResponseEntity.ok(accountService.unfreezeAccount(accountNumber));
     }
 
     @PostMapping("/{accountNumber}/close")
-    public Account close(@PathVariable String accountNumber) {
-        return accountService.close(accountNumber);
+    public ResponseEntity<Account> close(@PathVariable String accountNumber) {
+        return ResponseEntity.ok(accountService.closeAccount(accountNumber));
     }
 
     @PostMapping("/{accountNumber}/interest")
-    public Account interest(@PathVariable String accountNumber) {
-        return accountService.applyInterest(accountNumber);
+    public ResponseEntity<Account> applyInterest(@PathVariable String accountNumber) {
+        return ResponseEntity.ok(accountService.calculateInterest(accountNumber));
     }
 
     @GetMapping("/{accountNumber}/transactions")
-    public List<Transaction> transactions(@PathVariable String accountNumber) {
-        return transactionService.getHistory(accountNumber);
-    }
-
-    /** TDD özelliği: hesap özeti (docs/tdd/OZELLIK.md). Hesaplama serviste. */
-    @GetMapping("/{accountNumber}/summary")
-    public AccountSummary summary(@PathVariable String accountNumber) {
-        return transactionService.getSummary(accountNumber);
+    public ResponseEntity<List<Transaction>> getTransactions(@PathVariable String accountNumber) {
+        return ResponseEntity.ok(accountService.getTransactionHistory(accountNumber));
     }
 }
