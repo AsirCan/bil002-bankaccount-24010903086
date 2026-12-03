@@ -451,6 +451,10 @@ adımlar aynen korundu, sona iki adım eklendi.
 
 ![CI](img/ci-pipeline.png)
 
+Ekran görüntüsü: commit `6e835db`, çalışma #18, durum **Success**, 4 artifact (checkstyle, jacoco, pmd, surefire). "Annotations:
+1 error / Process completed with exit code 1" notu, `continue-on-error` ile çalışan **@hata adımından** gelir: o adımda
+testlerin kırmızı olması beklenir ve pipeline'ı bozmaz.
+
 Son commit'te pipeline yeşil. Summary sayfasındaki özet: **Toplam 66 · Hatayı yakalayan (kırmızı) 55 · Geçen 11**
 (geçen 11, parametreli BVA/EP tablolarında `@hata` etiketli metodun doğru çalışan satırlarıdır).
 
