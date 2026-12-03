@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -56,13 +57,22 @@ class TransactionControllerIntegrationTest {
         mockMvc.perform(get("/api/accounts/" + b)).andExpect(jsonPath("$.balance").value(250));
     }
 
+    // R-4.4: aynı hesaba transfer reddedilir (§7: 400). Rapor: H-12
+    @Tag("hata")
     @Test
-    @DisplayName("API-16/17: POST transfer aynı hesap / eksik alan / sıfır tutar → 400")
-    void api16_17_transfer_400() throws Exception {
+    @DisplayName("API-16: POST transfer aynı hesap → 400")
+    void api16_transfer_ayniHesap_400() throws Exception {
         String a = hesapAc("1000");
 
         transfer(a, a, "10").andExpect(status().isBadRequest());
-        transfer(a, hesapAc("0"), "0").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("API-17: POST transfer sıfır tutar / eksik alan → 400")
+    void api17_transfer_gecersizGirdi_400() throws Exception {
+        String a = hesapAc("1000");
+
+        transfer(a, hesapAc("0"), "0").andExpect(status().isBadRequest()); // R-4.1
         mockMvc.perform(post("/api/transactions/transfer").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"fromAccount\":\"" + a + "\",\"amount\":10}"))
                 .andExpect(status().isBadRequest())
@@ -75,6 +85,8 @@ class TransactionControllerIntegrationTest {
         transfer(hesapAc("1000"), "9999999999", "10").andExpect(status().isNotFound());
     }
 
+    // R-4.3: hedef hesap FROZEN ise transfer reddedilir (§7: 409). Rapor: H-11
+    @Tag("hata")
     @Test
     @DisplayName("API-15c: POST transfer hedef FROZEN → 409")
     void api15c_transfer_409() throws Exception {
