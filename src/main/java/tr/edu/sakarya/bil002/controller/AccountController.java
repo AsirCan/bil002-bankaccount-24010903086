@@ -1,7 +1,6 @@
 package tr.edu.sakarya.bil002.controller;
 
 import java.util.List;
-import java.util.Map;
 
 import jakarta.validation.Valid;
 
@@ -16,12 +15,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import tr.edu.sakarya.bil002.dto.AccountCreateRequest;
+import tr.edu.sakarya.bil002.dto.AccountSummary;
 import tr.edu.sakarya.bil002.dto.DepositRequest;
 import tr.edu.sakarya.bil002.dto.WithdrawRequest;
 import tr.edu.sakarya.bil002.model.Account;
 import tr.edu.sakarya.bil002.model.Transaction;
-import tr.edu.sakarya.bil002.model.TransactionStatus;
-import tr.edu.sakarya.bil002.model.TransactionType;
 import tr.edu.sakarya.bil002.service.AccountService;
 
 @RestController
@@ -90,20 +88,9 @@ public class AccountController {
         return ResponseEntity.ok(accountService.getTransactionHistory(accountNumber));
     }
 
-    // TDD özelliği (öğrenci ekledi): hesap özeti. Yeşil adım: testi geçiren en küçük kod.
+    // TDD özelliği (öğrenci ekledi): hesap özeti. Hesaplama TransactionService'te (refactor adımı).
     @GetMapping("/{accountNumber}/summary")
-    public ResponseEntity<Map<String, Object>> getSummary(@PathVariable String accountNumber) {
-        List<Transaction> islemler = accountService.getTransactionHistory(accountNumber);
-        double yatirilan = 0.0;
-        double cekilen = 0.0;
-        for (Transaction t : islemler) {
-            if (t.getStatus() == TransactionStatus.SUCCESS && t.getType() == TransactionType.DEPOSIT) {
-                yatirilan += t.getAmount();
-            } else if (t.getStatus() == TransactionStatus.SUCCESS && t.getType() == TransactionType.WITHDRAWAL) {
-                cekilen += t.getAmount();
-            }
-        }
-        return ResponseEntity.ok(Map.of("accountNumber", accountNumber, "totalDeposited", yatirilan,
-                "totalWithdrawn", cekilen, "transactionCount", islemler.size()));
+    public ResponseEntity<AccountSummary> getSummary(@PathVariable String accountNumber) {
+        return ResponseEntity.ok(accountService.getSummary(accountNumber));
     }
 }
