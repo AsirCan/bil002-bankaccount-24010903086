@@ -106,8 +106,8 @@ kanıt değildir: her şüphe bir testle doğrulandı.
 ## 2. Kara Kutu Test Vakaları
 
 Testler yalnızca Gereksinimlerden tasarlandı (kod okunmadan). Konum: `src/test/java/tr/edu/sakarya/bil002/blackbox/`.
-**Gerçekleşen** sütunu hocanın kodunun (şablon, yerel) sonucudur. HTTP katmanındaki EP/BVA/KT/ST-01…23/EZ testleri 25.11'de
-canlı serviste de koşuldu ve aynı sonucu verdi (Bölüm 6.3); KK testleri ve ST-24 yalnızca yerelde koşuldu. Her reddedilen
+**Gerçekleşen** sütunu hocanın kodunun (şablon, yerel) sonucudur. HTTP katmanındaki EP/BVA/KT/ST/EZ testleri canlı serviste
+de koşuldu ve birebir aynı sonucu verdi (Bölüm 6.3); servis katmanındaki KK testleri uygulamanın içinden çalıştığı için yereldir. Her reddedilen
 işlemde ayrıca bakiye/durumun değişmediği (G-4) doğrulandı. Gereksinim → test eşlemesi: her test metodunun üstünde R-x.y
 yorumu ve `@DisplayName`'de Test ID var.
 
@@ -368,8 +368,8 @@ dahil) doğrulanır (`GET /api/accounts` hariç: gereksinim bu uç nokta için b
 ### 6.2 Postman
 
 **Postman** (`docs/postman/bankaccount.postman_collection.json`, 28 istek, her istekte `pm.test`, hesap numarası
-`hesapNo`/`hedefNo`/`sifirNo` ortam değişkenleriyle taşınır). Ödevin istediği gibi **canlı servise** (25.11.2026) ve şablon
-gelince yerelde de newman ile koşuldu: [canlı özet](postman/sonuclar/canli-ozet.md) · [yerel özet](postman/sonuclar/yerel-ozet.md).
+`hesapNo`/`hedefNo`/`sifirNo` ortam değişkenleriyle taşınır). Ödevin istediği gibi **canlı servise** ve yerelde newman ile
+koşuldu (03.12.2026): [canlı özet](postman/sonuclar/canli-ozet.md) · [yerel özet](postman/sonuclar/yerel-ozet.md).
 İki ortamda kırmızı istekler birebir aynı (API-04, 07, 13, 16, 23, 26). İki ortam için iki Postman Environment kullanılır
 (`baseUrl` = `http://localhost:8080` / `https://lab.mykucukkara.com/s/<token>`); token içerdiği için ortam dosyaları repoya konmadı.
 
@@ -406,92 +406,97 @@ gelince yerelde de newman ile koşuldu: [canlı özet](postman/sonuclar/canli-oz
 
 Sonuç: 22 ✔, 6 ✘ (yerelde ve canlıda aynı). Hepsi kara kutu testlerinin bulduğu hatalarla aynı. **Hata maskeleme düzeltmesi:**
 API-27'nin ilk sürümü 100 TL'lik hesaptan önce tam bakiyeyi çekip sonra kapatıyordu. Uygulamada çekim H-06 yüzünden
-reddediliyor, bakiyeli kapatma da H-08 yüzünden kabul edildiği için test **yanlış sebeple yeşildi** (25.11 canlı koşumu bu eski
-sürümle yapıldı). İstek, bakiyesi gerçekten 0 olan yeni bir hesapla çalışacak şekilde düzeltildi ve yerelde yeniden koşuldu.
+reddediliyor, bakiyeli kapatma da H-08 yüzünden kabul edildiği için test **yanlış sebeple yeşildi**. İstek, bakiyesi gerçekten
+0 olan yeni bir hesapla çalışacak şekilde düzeltildi; yerel ve canlı sonuçlar bu düzeltilmiş sürümle alındı.
 
 ### 6.3 Canlı Servis Kabul ve Keşif Testi (ödev 5.9)
 
 Canlı servise (`https://lab.mykucukkara.com`, öğrenciye özel örnek) yalnızca API üzerinden erişilerek gereksinimlere uyup
-uymadığı sistematik biçimde denendi. Her senaryoda yeni hesap açıldı. Token hiçbir dosyada yok: JUnit için ortam değişkeni
-(`BIL002_TOKEN`), Postman için Environment, JMeter için komut satırı parametresi.
+uymadığı sistematik biçimde denendi (03.12.2026). Her senaryoda yeni hesap açıldı. Token hiçbir dosyada yok: JUnit için ortam
+değişkeni (`BIL002_TOKEN`), Postman için Environment, JMeter için komut satırı parametresi.
 
-| Ne koşuldu (25.11.2026) | Nasıl | Sonuç |
+| Ne koşuldu | Nasıl | Sonuç |
 |---|---|---|
-| O günkü HTTP tabanlı JUnit takımı (EP, BVA, KT, ST-01…23, EZ, duman) | `mvnw test -Dhedef=canli` (aynı testler, adres canlı) | 112 test: 86 ✔, **26 `@hata` ✘**. Ayrıntı: [docs/canli/canli-kosum-25-11-2026.md](canli/canli-kosum-25-11-2026.md) |
-| Postman koleksiyonu | newman, canlı Environment | 6 ✘ (H-01, H-02, H-04, H-08, H-09, H-12) |
-| JMeter yük ve eşzamanlılık | S1, S2, S3 + tutarlılık kontrolleri | H-13, H-14 (Bölüm 7) |
+| HTTP tabanlı test takımı: EP, BVA, KT, ST, EZ, duman ve BDD | `mvnw test -Dhedef=canli` (aynı testler, adres canlı) | 148 koşum: 109 ✔, **39 ✘**. Kırmızıların hepsi `@hata` etiketli testler, sınıf sınıf yereldeki `@hata` sonuçlarıyla aynı (EP 8, BVA 6, KT 3, ST 7, EZ 2, duman 1, BDD 12). Ayrıntı: [docs/canli/canli-kosum.md](canli/canli-kosum.md) |
+| Postman koleksiyonu | newman, canlı Environment | 28 istek: 22 ✔, 6 ✘ (H-01, H-02, H-04, H-08, H-09, H-12) |
+| JMeter yük ve eşzamanlılık | S1, S2, S3 + tutarlılık kontrolleri | H-13, H-14 (Bölüm 7.1) |
 
-**Canlıda koşulmayanlar (dürüstlük notu):** BDD senaryoları, servis katmanı testleri (KK, beyaz kutu), MockMvc ve TDD testleri
-canlı koşumdan sonra yazıldı ya da doğası gereği yereldir (MockMvc ve servis testleri uygulamanın içinden çalışır); bunlar
-yalnızca yerelde koşuldu. BDD adımları HTTP ile çalıştığı için canlıya da koşulabilir (`-Dhedef=canli`).
+_Not:_ Cucumber koşumundaki 2 senaryo şablonun örneğidir (`ornek_senaryo.feature`); adımları servisi doğrudan çağırdığı için
+canlı modda da yerelde çalışır. Servis katmanı (KK, beyaz kutu), MockMvc ve TDD testleri uygulamanın içinden çalıştığı için
+yalnızca yerelde koşulur.
 
-**Bulgular:** Canlıda sapan her davranış Bölüm 9'da kanıtlı bir hata kaydı olarak yer alıyor (H-01 … H-14). Şablon gelince
-aynı testler hocanın koduna karşı yerelde koşuldu: canlıda kırmızı olan her test yerelde de kırmızı, yeşil olanlar yeşil.
-Canlı Servis Rehberi'nin dediği gibi ("çalıştığınız kod ile sunucudaki kod aynıdır") iki ortamın davranışı aynı çıktı.
+**Bulgular:** Canlıda gereksinimden sapan her davranış Bölüm 9'da kanıtlı bir hata kaydı olarak yer alıyor. Canlı ve yerel
+sonuçlar birebir aynı. Canlı Servis Rehberi'nin dediği gibi ("çalıştığınız kod ile sunucudaki kod aynıdır") iki ortamın
+davranışı aynı çıktı.
 
 **Yalnızca canlı servis / eşzamanlılık altında bulunanlar:** H-13 ve H-14 yalnızca eşzamanlı yük altında görünüyor (tek
-istekle üretilemiyor). Canlı servise özgü bir gözlem: sunucu saati **UTC** (G-6'ya göre canlıda "gün" 03:00 TR'de değişir);
-bu yüzden günlük limitin sıfırlanması (H-15) canlıda kara kutuyla görülemedi, beyaz kutuda yerelde kanıtlandı.
+istekle üretilemiyor); canlıda da yerelde de JMeter ve JUnit eşzamanlılık testleriyle kanıtlandı. Canlı servise özgü bir
+gözlem: sunucu saati **UTC** (G-6'ya göre canlıda "gün" 03:00 TR'de değişir); bu yüzden günlük limitin sıfırlanması (H-15)
+canlıda kara kutuyla görülemedi, beyaz kutuda yerelde kanıtlandı.
 
-**Yeniden koşmak için (öğrenci, portalda örneği başlattıktan sonra; token hiçbir dosyaya yazılmaz):**
+**Yeniden koşmak için** (portalda örnek başlatıldıktan sonra; token hiçbir dosyaya yazılmaz):
 
 ```powershell
-$env:BIL002_TOKEN="<token>"; .\mvnw.cmd test -Dgroups=hata -Dhedef=canli
+$env:BIL002_TOKEN="<token>"; .\mvnw.cmd test -Dhedef=canli -Dtest="DenklikSinifiTest,SinirDegerTest,KararTablosuTest,DurumGecisTest,EszamanlilikTest,ApiDumanTest,CucumberRunnerTest"
 ```
 
 ## 7. Performans Testi Sonuçları
 
 JMeter 5.6.3, komut satırından (`performans/bankaccount-yuk-testi.jmx`). Ödevin istediği gibi yük testi **canlı servise karşı**
-yapıldı (25.11.2026, token `-J` parametresiyle verildi, dosyaya yazılmadı). Şablon gelince aynı plan hocanın koduna karşı
+yapıldı (03.12.2026; token `-J` parametresiyle verildi, dosyaya yazılmadı). Aynı plan karşılaştırma için hocanın koduna karşı
 yerelde de koşuldu. Sonuçlar ve yorum: [performans/sonuclar/OZET.md](../performans/sonuclar/OZET.md) · canlı:
-`performans/sonuclar/canli-25-11/` · yerel: `performans/sonuclar/yerel/` (her birinde `sonuc.csv` + `html/index.html` + `dashboard.png`).
+`performans/sonuclar/canli/` · yerel: `performans/sonuclar/yerel/` (her birinde `sonuc.csv` + `html/index.html` + `dashboard.png`).
+Tablolardaki değerler JMeter'ın HTML raporundaki `statistics.json` dosyasından alındı.
 
-![JMeter canlı](../performans/sonuclar/canli-25-11/dashboard.png)
+![JMeter canlı](../performans/sonuclar/canli/dashboard.png)
 
 ### 7.1 Canlı servis (ana sonuç)
 
-| Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
-|---|---|---|---|---|---|
-| S1 yatırma (1 TL) + bakiye sorgulama, 60 sn | 50 | 779 | 1.308 | 43,1 (21,2 + 21,9) | 0,00 |
-| S2 karşılıklı transfer (10 TL), 30 sn | 20 | 989 | 3.263 | 15,7 (8,2 + 7,5) | 2,10 |
-| S3 hesap açma (20 × 10) | 20 | 608 | 1.291 | 15,6 | 0,00 |
+| Senaryo / istek | Kullanıcı Sayısı | İstek | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
+|---|---|---|---|---|---|---|
+| S1 para yatır (1 TL), 60 sn | 50 | 1.420 | 779 | 1.363 | 20,9 | 0,00 |
+| S1 bakiye sorgula | (aynı 50) | 1.398 | 831 | 1.380 | 21,1 | 0,00 |
+| S2 transfer A→B (10 TL), 30 sn | 20 (iki yön) | 265 | 1.009 | 3.272 | 8,0 | 1,13 |
+| S2 transfer B→A (10 TL) | | 254 | 991 | 3.300 | 8,2 | 0,39 |
+| S3 hesap aç (20 × 10) | 20 | 200 | 930 | 3.096 | 9,6 | 0,00 |
+| **Toplam** | | **3.544** | **840** | **1.378** | **28,0** | **0,17** |
 
 | Kontrol (tearDown, JSR223 Groovy) | Beklenen | Gerçekleşen | Sonuç |
 |---|---|---|---|
-| S1: son bakiye = başarılı yatırma × 1 TL | 1.447 TL | **1.324 TL** (123 TL kayıp; 1.447 SUCCESS kayıt var, 112 kayıt grubu aynı `balanceAfter`'ı taşıyor) | ✘ H-13 |
-| S2: transferler 200 dönmeli, A + B = 20.000 | 0 × 500, 20.000 | **11 transfer 500** (525'ten). Bu koşumda toplam korundu (KONTROL S2b ✔); toplamın bozulduğu canlıda JUnit EZ-02 ile görüldü (iki doğrulaması da kırmızı, `docs/canli/`) | ✘ H-14 |
-| S3: 200 hesabın numarası benzersiz | 200 | 200 benzersiz, biçim hatası yok | ✔ |
-
-_Throughput, iki tabloda da JMeter'ın `html/statistics.json` dosyasındaki etiket throughput'larının senaryo içindeki toplamıdır. Canlı toplam: 3.598 istek, %0,33 hata, 30,3 istek/sn._
+| S1: son bakiye = başarılı yatırma × 1 TL (R-2.5) | 1.420 TL | **1.359 TL** (61 TL kayıp; 1.420 isteğin hepsi 200 döndü) | ✘ H-13 |
+| S2: transferler 200 dönmeli | 0 × 500 | **4 × 500** (519 transferden) | ✘ H-14 |
+| S2: A + B = 20.000 TL (G-5) | 20.000 | **19.980** (A 9.950, B 10.030) | ✘ H-14 |
+| S3: 200 hesabın numarası benzersiz (R-1.5) | 200 | 200 benzersiz, biçim hatası yok | ✔ |
 
 ### 7.2 Yerel (hocanın kodu, karşılaştırma)
 
-| Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
-|---|---|---|---|---|---|
-| S1 yatırma (1 TL) + bakiye sorgulama, 60 sn | 50 | 3,1 | 5 | 218 (109 + 109) | 0,00 |
-| S2 karşılıklı transfer (10 TL), 30 sn | 20 | 3,7 | 6 | 166 (83 + 83) | 9,83 |
-| S3 hesap açma (20 × 10) | 20 | 1,8 | 3 | 103,8 | 0,00 |
-
-Toplam: 18.194 istek, ortalama 3,2 ms, 197,3 istek/sn, %2,69 hata.
+| Senaryo / istek | Kullanıcı Sayısı | İstek | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
+|---|---|---|---|---|---|---|
+| S1 para yatır (1 TL), 60 sn | 50 | 6.529 | 3,4 | 5 | 109,2 | 0,00 |
+| S1 bakiye sorgula | (aynı 50) | 6.503 | 2,8 | 4 | 109,2 | 0,00 |
+| S2 transfer A→B (10 TL), 30 sn | 20 (iki yön) | 2.482 | 3,7 | 6 | 83,0 | 10,31 |
+| S2 transfer B→A (10 TL) | | 2.473 | 3,7 | 6 | 83,0 | 9,34 |
+| S3 hesap aç (20 × 10) | 20 | 200 | 1,8 | 3 | 103,8 | 0,00 |
+| **Toplam** | | **18.194** | **3,2** | **5** | **197,3** | **2,69** |
 
 Tutarlılık: S1 6.529 başarılı yatırma → bakiye **3.280 TL** (H-13) · S2 4.955 transferden **487'si 500**, toplam 20.000 yerine
 **19.870** (H-14) · S3 200 benzersiz ✔. Uygulama logunda 500'lerin sebebi: `CannotAcquireLockException: Deadlock detected`.
 
 ### 7.3 Yorum
 
-- **Darboğaz:** Canlıda 50 eşzamanlı kullanıcıda ortalama ~0,8 sn, p90 ~1,3 sn; paylaşılan bir sunucu için kabul edilebilir
-  ama "hızlı" değil. En yavaş işlem transfer (p90 3,3 sn): iki hesabın birlikte güncellendiği tek işlem bu, 500 hatalarının
-  hepsi de burada. Ortalama tek başına yanıltıcı olurdu, o yüzden p90'a baktık. Yerelde aynı istekler 3 ms sürüyor: canlıdaki
-  süre büyük ölçüde ağ ve paylaşılan sunucu kaynaklı, uygulamanın kendisi darboğaz değil.
-- **Eşzamanlılık hataya yol açtı mı? Evet, en ciddi iki hata sadece yük altında görüldü (iki ortamda da):**
+- **Darboğaz:** Canlıda 50 eşzamanlı kullanıcıda ortalama ~0,8 sn, 90p ~1,4 sn; paylaşılan bir sunucu için kabul edilebilir
+  ama "hızlı" değil. En yavaş işlem transfer (90p ~3,3 sn): iki hesabın birlikte güncellendiği tek işlem bu, 500 hatalarının
+  hepsi de burada. Ortalama tek başına yanıltıcı olurdu (en uzun yanıtlar ~10 sn), o yüzden 90p'ye baktık. Yerelde aynı istekler
+  ~3 ms sürüyor: canlıdaki süre büyük ölçüde ağ ve paylaşılan sunucu kaynaklı, uygulamanın kendisi darboğaz değil.
+- **Eşzamanlılık hataya yol açtı mı? Evet, en ciddi iki hata sadece yük altında görüldü (canlıda ve yerelde):**
   - **H-13:** Bakiye kilitsiz "oku → topla → yaz" ile güncelleniyor. Aynı anda gelen iki istek aynı eski bakiyeyi okuyunca
     birinin yazdığı kayboluyor (kayıp güncelleme, *lost update*). Her istek 200 döndüğü için dışarıdan fark edilmiyor.
   - **H-14:** Eşzamanlı transferlerde toplam bakiye korunmuyor (G-5) ve geçerli transferler reddediliyor: A→B ve B→A
     transferleri iki hesabı ters sırada kilitleyince veritabanı kilitlenme (*deadlock*) görüp işlemi geri alıyor, istemci
     500 alıyor.
-- Yerelde hata oranı daha yüksek (%9,8'e karşı %2,1), çünkü istekler çok daha hızlı geldiği için çakışma ihtimali artıyor.
+- Yerelde hata oranı daha yüksek (%9,8'e karşı %0,8), çünkü istekler çok daha hızlı geldiği için çakışma ihtimali artıyor.
 - Tek tek isteklerle yapılan hiçbir fonksiyonel test bunları bulamazdı. Aynı iki hata JUnit'te `EszamanlilikTest`
-  (EZ-01, EZ-02) ile de tekrarlanabilir biçimde yakalandı.
+  (EZ-01, EZ-02) ile de tekrarlanabilir biçimde yakalandı (canlıda ve yerelde kırmızı).
 
 **Çalıştırma:** canlı `-Jprotocol=https -Jhost=lab.mykucukkara.com -Jport=443 -Jonek=/s/<TOKEN>`; yerel parametresiz
 (varsayılan `http://localhost:8080`).
@@ -532,8 +537,8 @@ _Summary bloğu GitHub'da yalnızca giriş yapmış kullanıcılara görünüyor
 
 ## 9. Bulunan Hatalar
 
-Bütün hatalar hocanın kodunda (şablon, yerel) testle kanıtlandı. H-01 … H-14 şablon gelmeden önce canlı serviste de aynı
-testlerle bulunmuştu; H-15 şablon kodu üzerindeki beyaz kutu çalışmasında bulundu.
+Bütün hatalar hocanın kodunda (şablon, yerel) testle kanıtlandı. H-01 … H-14 canlı serviste de aynı testlerle yeniden
+üretildi (Bölüm 6.3); H-15 beyaz kutu çalışmasında bulundu (canlıda gün değişimi beklenemediği için yalnızca yerelde kanıtlı).
 
 | Hata No | Açıklama | Hangi Teknikle Bulundu | Etki Seviyesi |
 |---|---|---|---|
@@ -685,7 +690,7 @@ testlerle bulunmuştu; H-15 şablon kodu üzerindeki beyaz kutu çalışmasında
 |---|---|
 | İhlal edilen gereksinim | R-2.5 ("yeni bakiye = eski bakiye + amount"), R-2.6 |
 | Yeniden üretme | Aynı hesaba aynı anda çok sayıda `deposit 1` (JMeter S1: 50 kullanıcı × 60 sn; JUnit EZ-01: 20 iş parçacığıyla 100 istek) |
-| Beklenen / Gerçekleşen | Her 200 yanıtı bakiyeye yansımalı / JMeter: 6.529 başarılı yatırma, bakiye **3.280 TL** (3.249 TL kayıp). JUnit: 100 yanıtın hepsi 200, bakiye **13 TL** (sayılar koşumdan koşuma değişir, kırmızılık her seferinde tekrarlanır). Canlı (25.11): 1.447 yatırma → 1.324 TL. Neden: bakiye kilitsiz oku-değiştir-yaz ile güncelleniyor |
+| Beklenen / Gerçekleşen | Her 200 yanıtı bakiyeye yansımalı / JMeter: 6.529 başarılı yatırma, bakiye **3.280 TL** (3.249 TL kayıp). JUnit: 100 yanıtın hepsi 200, bakiye **13 TL** (sayılar koşumdan koşuma değişir, kırmızılık her seferinde tekrarlanır). Canlı JMeter: 1.420 yatırma → **1.359 TL**; canlı EZ-01 de kırmızı. Neden: bakiye kilitsiz oku-değiştir-yaz ile güncelleniyor |
 | Yakalayan test | `EszamanlilikTest.ez01_esZamanliYatirma_kayipGuncellemeOlmamali`, JMeter tearDown "KONTROL S1" |
 | Teknik / Etki | Performans (JMeter), eşzamanlılık testi / **Kritik** (para kaybı) |
 | Sadece canlıda / yük altında mı? | **Evet, yalnızca eşzamanlı yük altında** (yerelde ve canlıda). Tek tek isteklerde görünmüyor |
@@ -695,7 +700,7 @@ testlerle bulunmuştu; H-15 şablon kodu üzerindeki beyaz kutu çalışmasında
 |---|---|
 | İhlal edilen gereksinim | G-5 (atomiklik), R-4.6, §7 (500 yalnızca beklenmeyen durumda) |
 | Yeniden üretme | İki hesap arasında aynı anda karşılıklı 10 TL transferler (JMeter S2: 20 kullanıcı × 30 sn; JUnit EZ-02: 60 paralel istek) |
-| Beklenen / Gerçekleşen | Toplam sabit kalmalı (G-5), bakiyesi yeten geçerli transferler gerçekleşmeli (R-4.6) / **Asıl ihlal: toplam bozuluyor** (para yoktan var oluyor ya da kayboluyor): JMeter yerel 20.000 yerine **19.870**, JUnit 10.000 yerine **10.030**; canlıda EZ-02'nin toplam doğrulaması da kırmızı (`docs/canli/`). Ayrıca geçerli transferler reddediliyor: JMeter yerel 4.955 transferden **487'si 500**, canlıda 525'ten 11'i, JUnit 60'tan 24'ü. 500'ün sebebi uygulama logunda `CannotAcquireLockException: Deadlock detected` (iki hesap ters sırada kilitleniyor). Sayılar koşumdan koşuma değişir |
+| Beklenen / Gerçekleşen | Toplam sabit kalmalı (G-5), bakiyesi yeten geçerli transferler gerçekleşmeli (R-4.6) / **Asıl ihlal: toplam bozuluyor** (para yoktan var oluyor ya da kayboluyor): JMeter canlı 20.000 yerine **19.980**, yerel **19.870**, JUnit 10.000 yerine **10.030**; canlı EZ-02 de kırmızı. Ayrıca geçerli transferler reddediliyor: JMeter canlı 519 transferden **4'ü 500**, yerel 4.955'ten **487'si**, JUnit 60'tan 24'ü. 500'ün sebebi uygulama logunda `CannotAcquireLockException: Deadlock detected` (iki hesap ters sırada kilitleniyor). Sayılar koşumdan koşuma değişir |
 | Yakalayan test | `EszamanlilikTest.ez02_esZamanliTransfer_toplamKorunmali`, JMeter S2 + tearDown "KONTROL S2b" |
 | Teknik / Etki | Performans (JMeter), eşzamanlılık testi / **Kritik** (yanlış bakiye) |
 | Sadece canlıda / yük altında mı? | **Evet, yalnızca eşzamanlı yük altında** |
