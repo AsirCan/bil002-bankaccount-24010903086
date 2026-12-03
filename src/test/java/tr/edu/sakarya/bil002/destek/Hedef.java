@@ -3,7 +3,7 @@ package tr.edu.sakarya.bil002.destek;
 /**
  * Testler hangi sisteme karşı koşacak?
  * <ul>
- *   <li>Varsayılan: <b>yerel</b>. Test sırasında başlatılan referans API (rastgele port).</li>
+ *   <li>Varsayılan: <b>yerel</b>. Test sırasında başlatılan uygulama, yani şablondaki src/main kodu (rastgele port).</li>
  *   <li><b>canli</b>: hocanın canlı servisi. Komut satırından seçilir:
  *       {@code mvnw test -Dhedef=canli} ve token ortam değişkeninden: {@code BIL002_TOKEN}.</li>
  * </ul>

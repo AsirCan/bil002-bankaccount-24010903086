@@ -17,7 +17,7 @@ import tr.edu.sakarya.bil002.destek.ApiTestTabani;
  * Her satır: girdi değeri → beklenen HTTP kodu → beklenen bakiye (reddedilince bakiye değişmez, G-4).
  */
 @DisplayName("Kara kutu · BVA (sınır değerler)")
-class SinirDegerTesti extends ApiTestTabani {
+class SinirDegerTest extends ApiTestTabani {
 
     // R-2.2: amount <= 0 (0 dahil) reddedilir. Rapor: H-05
     @ParameterizedTest(name = "BVA-01: {0} TL yatırma → {1}, bakiye {2}")

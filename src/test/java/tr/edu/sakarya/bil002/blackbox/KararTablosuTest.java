@@ -23,7 +23,7 @@ import tr.edu.sakarya.bil002.destek.ApiTestTabani;
  * öyle sütunlarda sadece "reddedildi + bakiyeler aynı" doğrulanır.
  */
 @DisplayName("Kara kutu · Karar tablosu (transfer ve limitler)")
-class KararTablosuTesti extends ApiTestTabani {
+class KararTablosuTest extends ApiTestTabani {
 
     // ---------- Tablo 1: Transfer ----------
 

@@ -22,7 +22,7 @@ import tr.edu.sakarya.bil002.destek.ApiTestTabani;
  * (birleştirilse bir hata diğerini maskeleyebilir). Testler yalnızca Gereksinimlerden tasarlandı.
  */
 @DisplayName("Kara kutu · EP (denklik sınıfları)")
-class DenklikSinifiTesti extends ApiTestTabani {
+class DenklikSinifiTest extends ApiTestTabani {
 
     // ---------- Hesap açma (R-1.x) ----------
 

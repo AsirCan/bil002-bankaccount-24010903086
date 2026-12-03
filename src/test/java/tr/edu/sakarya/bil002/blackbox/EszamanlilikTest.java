@@ -23,7 +23,7 @@ import tr.edu.sakarya.bil002.destek.ApiTestTabani;
  * Yük küçük tutuldu (20 iş parçacığı); asıl yük testi JMeter'de (performans/).
  */
 @DisplayName("Kara kutu · Eşzamanlılık")
-class EszamanlilikTesti extends ApiTestTabani {
+class EszamanlilikTest extends ApiTestTabani {
 
     private static final int IS_PARCACIGI = 20;
 

@@ -13,7 +13,7 @@ import java.time.Duration;
 /**
  * Testlerin API ile konuştuğu küçük HTTP istemcisi (Java'nın kendi HttpClient'ı).
  * Aynı testler iki farklı adrese gidebilir; adresi {@link Hedef} belirler:
- * yerel referans API ya da canlı servis. Test kodu hangisine gittiğini bilmez.
+ * yerelde test sırasında açılan uygulama (şablon kodu) ya da isteğe bağlı olarak canlı servis.
  */
 public class ApiIstemcisi {
 

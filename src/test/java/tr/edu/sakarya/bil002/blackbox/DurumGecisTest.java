@@ -20,7 +20,7 @@ import tr.edu.sakarya.bil002.destek.ApiTestTabani;
  * Her geçişte bakiyenin değişmediği de doğrulanır (R-5.2, R-6.2, G-4).
  */
 @DisplayName("Kara kutu · Durum geçiş")
-class DurumGecisTesti extends ApiTestTabani {
+class DurumGecisTest extends ApiTestTabani {
 
     /** Hesabı istenen başlangıç durumuna getirir. CLOSED için bakiye 0 olmalı (R-7.2). */
     private String hesapHazirla(String durum, String bakiye) {
@@ -36,7 +36,7 @@ class DurumGecisTesti extends ApiTestTabani {
         return hesapNo;
     }
 
-    // Not: Tablonun canlıda hata yakalayan satırları (ST-04, ST-05, ST-08) aşağıda AYRI metotlarda.
+    // Not: Tablonun hata yakalayan satırları (ST-04, ST-05, ST-08) aşağıda AYRI metotlarda.
     // Sebep: @Tag("hata") metoda konur; geçen satırlar CI'daki zorunlu (yeşil) adımda kalmaya devam etsin.
     @ParameterizedTest(name = "{0}: {1} + {2} (bakiye {3}) → {4} / {5}")
     @CsvSource({
@@ -91,7 +91,7 @@ class DurumGecisTesti extends ApiTestTabani {
                 () -> assertEquals(Double.parseDouble(bakiye), bakiye(hesapNo), 0.001, id));  // bakiye değişmez
     }
 
-    // Matrisin canlıda hata yakalayan hücreleri (ST-13, ST-15, ST-20) aşağıda ayrı metotlarda.
+    // Matrisin hata yakalayan hücreleri (ST-13, ST-15, ST-20) aşağıda ayrı metotlarda.
     @ParameterizedTest(name = "{0}: {1} hesapta {2} → {3}")
     @CsvSource({
         "ST-12, FROZEN, deposit,          409",

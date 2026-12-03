@@ -14,10 +14,10 @@ import tr.edu.sakarya.bil002.destek.ApiTestTabani;
 /**
  * Duman testi (smoke test): API'nin temel akışı ayakta mı, yanıt biçimleri beklendiği gibi mi?
  * Ayrıntılı kural testi değildir. Hedef değiştirilerek canlı servise de koşulur:
- * {@code mvnw test -Dtest=ApiDumanTesti -Dhedef=canli} (token: BIL002_TOKEN ortam değişkeni).
+ * {@code mvnw test -Dtest=ApiDumanTest -Dhedef=canli} (token: BIL002_TOKEN ortam değişkeni).
  */
 @DisplayName("Duman testi: temel API akışı")
-class ApiDumanTesti extends ApiTestTabani {
+class ApiDumanTest extends ApiTestTabani {
 
     @Test
     @DisplayName("DUMAN-01: Hesap açılır (201), numara 10 hane, durum ACTIVE")

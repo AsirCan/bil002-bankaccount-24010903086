@@ -7,8 +7,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 /**
  * HTTP üzerinden çalışan testlerin (kara kutu, canlı kabul) ortak tabanı.
- * {@code @SpringBootTest(RANDOM_PORT)}: referans API gerçek bir sunucu olarak boş bir portta açılır.
- * Hedef canlı ise yine açılır ama testler canlı adrese gider.
+ * {@code @SpringBootTest(RANDOM_PORT)}: uygulama (src/main, hocanın kodu) gerçek bir sunucu olarak boş bir portta açılır.
+ * İsteğe bağlı: hedef canlı ise ({@code -Dhedef=canli}) yine açılır ama testler canlı adrese gider.
  * Kural (F.I.R.S.T. - Independent): her test kendi YENİ hesabını açar, sabit hesap numarası yok.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
