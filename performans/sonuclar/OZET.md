@@ -5,8 +5,8 @@ Senaryolar sırayla koşar: S1 → S2 → S3 → tearDown (tutarlılık kontroll
 
 | Klasör | Hedef | Tarih |
 |---|---|---|
-| `yerel/` (**rapordaki ana sonuç**) | Şablon kodu, yerelde `mvn spring-boot:run` → `http://localhost:8080` | 03.12.2026 |
-| `canli-25-11/` | Hocanın canlı servisi (`lab.mykucukkara.com`, ağ üzerinden) | 25.11.2026 |
+| `canli-25-11/` (**rapordaki ana sonuç**, ödev 5.6: yük testi canlı servise karşı) | Hocanın canlı servisi (`lab.mykucukkara.com`, ağ üzerinden) | 25.11.2026 |
+| `yerel/` (karşılaştırma) | Şablon kodu, yerelde `mvn spring-boot:run` → `http://localhost:8080` | 03.12.2026 |
 
 ## Yerel koşum (03.12.2026)
 
@@ -42,7 +42,7 @@ Senaryolar sırayla koşar: S1 → S2 → S3 → tearDown (tutarlılık kontroll
 - Bu iki hata tek kullanıcılı testlerde görünmez, **yalnızca yük altında** ortaya çıkar (ödev 5.6).
   JUnit karşılıkları: `EszamanlilikTest.ez01` ve `ez02` (`@hata`).
 
-## Canlı koşum (25.11.2026, karşılaştırma için)
+## Canlı koşum (25.11.2026, ana sonuç; tablo ve yorum: RAPOR.md Bölüm 7.1)
 
 S1'de 1.447 başarılı yatırma, son bakiye 1.324 TL (kayıp). S2'de 525 transferden 11'i 500 döndü (%2,1), 90p 3.263 ms.
 Aynı iki hata canlı serviste de görüldü. Bu, canlı servisin şablondaki kodu çalıştırdığını gösteriyor.

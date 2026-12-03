@@ -13,10 +13,11 @@
 > | TDD (hesap özeti) | commit'ler `test(red)` → `feat(green)` → `refactor`, `docs/tdd/` |
 > | BDD (6 feature, Türkçe Gherkin) | `src/test/resources/features/`, `src/test/java/.../bdd/` |
 > | API / entegrasyon (MockMvc + Postman) | `src/test/java/.../integration/`, `docs/postman/` |
-> | Performans (JMeter) | `performans/bankaccount-yuk-testi.jmx`, `performans/sonuclar/` |
+> | Performans (JMeter, canlı servis + yerel) | `performans/bankaccount-yuk-testi.jmx`, `performans/sonuclar/` |
+> | Canlı servis kabul ve keşif testi | RAPOR.md Bölüm 6.3, `docs/canli/`, `docs/postman/sonuclar/canli-ozet.md` |
 > | Statik analiz (Checkstyle + PMD) | CI, `docs/statik/pmd-bulgular.md` |
 >
-> Sonuç: `@hata` dışı 159 test yeşil, `@hata` etiketli 66 koşumun 55'i kırmızı, **15 hata (H-01 … H-15)**.
+> Sonuç: `@hata` dışı 159 test yeşil, `@hata` etiketli 67 koşumun 56'sı kırmızı, **15 hata (H-01 … H-15)**.
 > `src/main`'e yalnızca TDD özelliği eklendi, kasıtlı hatalar düzeltilmedi. Yerelde Maven yoksa `mvn` yerine `./mvnw` (Windows: `mvnw.cmd`).
 
 BankAccount API, hesap açma, para yatırma/çekme, hesaplar arası transfer, hesap dondurma/kapatma

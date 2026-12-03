@@ -8,8 +8,10 @@
 | **Kısım 1 Repo URL (BankAccount)** | https://github.com/AsirCan/bil002-bankaccount-24010903086 |
 | **Kısım 2 Repo URL (Selenium + Cucumber)** | https://github.com/AsirCan/bil002-selenium-24010903086 |
 
-> Son teslim: **20 Aralık 2026 Pazar** ([ODEV_REHBERI.md](ODEV_REHBERI.md)). Repo public, Issues açık.
+> Bu rapor BYS üzerinden teslim edilir. Son teslim: **18 Aralık 2026 Cuma** (ödev PDF'i; şablon reposundaki
+> [ODEV_REHBERI.md](ODEV_REHBERI.md) 20 Aralık diyor, erken olan tarih esas alındı). Repo public, Issues açık.
 > Bölüm 1–10 Kısım 1'i, en sondaki Kısım 2 başlığı Selenium/Cucumber çalışmasını kapsar.
+> Canlı servis kabul ve keşif testi (ödev 5.9): **Bölüm 6.3**.
 
 ## Proje yapısı hakkında not
 
@@ -22,9 +24,11 @@
   gereksinimden yazıldığı için şablon gelince testler değişmeden hocanın koduna karşı koşuldu: **canlıda kırmızı olan
   testlerin tamamı yerelde de kırmızı**. Bu, canlı servisin şablondaki kodu çalıştırdığını da gösterdi.
 - Hatayı yakalayan (kırmızı) her test metot/senaryo düzeyinde `@Tag("hata")` / `@hata` ile etiketli.
+- Ödevin istediği gibi **API kabul testleri ve performans/eşzamanlılık testleri canlı servise karşı** yapıldı (25.11.2026,
+  Bölüm 6.3 ve 7). Aynı testler şablon gelince yerelde de koşuldu; sonuçlar birebir aynı.
 
-**Genel sayılar:** 225 otomatik test koşumu (JUnit + Cucumber): `@hata` dışı **159/159 yeşil**, `@hata` **66 koşumun 55'i
-kırmızı** (geçen 11'i parametreli tabloların doğru çalışan satırları) · 96 kara kutu senaryosu · 24 beyaz kutu testi ·
+**Genel sayılar:** 226 otomatik test koşumu (JUnit + Cucumber): `@hata` dışı **159/159 yeşil**, `@hata` **67 koşumun 56'sı
+kırmızı** (geçen 11'i parametreli tabloların doğru çalışan satırları) · 97 kara kutu senaryosu · 24 beyaz kutu testi ·
 6 feature / 25 senaryo · 28 MockMvc + 28 Postman isteği · 3 JMeter senaryosu · **15 bulunan hata (H-01 … H-15)** ·
 `service` paketinde dal kapsamı **%100 (52/52)**.
 
@@ -92,7 +96,7 @@ kanıtlandı**; testle kanıtlanmayan gözlem hata olarak sayılmadı.
 | 7 | AccountService.java:224 | PREMIUM için `total >= limit` (STANDARD'da doğru: `>`) | Bölüm 3 | H-07 |
 | 8 | AccountService.java:156–165 | Kapatmada bakiye kontrolü yok | R-7.2 | H-08 |
 | 9 | AccountService.java:134–143 | Dondurmada yalnızca CLOSED kontrol ediliyor, FROZEN değil | R-5.1 | H-09 |
-| 10 | AccountService.java:94–108 | `withdraw` içinde `requireActive` çağrılmıyor (yatırma ve faizde var) | R-3.3 | H-10 |
+| 10 | AccountService.java:94–108 | `withdraw` içinde `requireActive` çağrılmıyor (yatırma ve faizde var): FROZEN **ve CLOSED** hesaptan çekim | R-3.3 | H-10 |
 | 11 | AccountService.java:201–205 | Hedef hesap durumu ve `from == to` kontrol edilmiyor | R-4.3, R-4.4 | H-11, H-12 |
 | 12 | AccountService.java (deposit, withdraw, transfer) | Bakiye kilitsiz "oku → hesapla → yaz"; kilit/sürüm (`@Version`) yok | R-2.5, G-5 | H-13, H-14 |
 | 13 | TransactionService.java:43–49 | Günlük çekim toplamı sorgusunda **tarih filtresi yok**, bütün günler toplanıyor | Bölüm 3, G-6 | **H-15** |
@@ -116,7 +120,7 @@ yorumu ve `@DisplayName`'de Test ID var.
   uygulama `@SpringBootTest(RANDOM_PORT)` ile gerçek sunucu olarak açılır, testler HTTP isteği atar ve durum kodunu (§7)
   da doğrular. Aynı testler istenirse `-Dhedef=canli` ile canlı servise de koşulabilir.
 
-**Senaryo sayıları:** KK 20 · EP 22 · BVA 10 (30 değer) · Karar tablosu 18 · Durum geçiş 23 · Eşzamanlılık 3 → **96 senaryo**.
+**Senaryo sayıları:** KK 20 · EP 22 · BVA 10 (30 değer) · Karar tablosu 18 · Durum geçiş 24 · Eşzamanlılık 3 → **97 senaryo**.
 
 ### 2.0 Şablon iskeleti (`AccountServiceBlackBoxTest`, servis katmanı)
 
@@ -248,6 +252,12 @@ Her geçişte bakiyenin değişmediği de doğrulandı.
 | ST-21 | CLOSED | interest | 409 | 409 | ✔ |
 | ST-22 | FROZEN / CLOSED | sorgulama + geçmiş | 200 (§4.3, R-9.4) | 200 | ✔ |
 | ST-23 | ACTIVE | freeze → unfreeze → freeze → close (bakiye 0) | CLOSED, kayıt yok | Beklendiği gibi | ✔ |
+| ST-24 | CLOSED, bakiye 100 (H-08 ile kapatılmış) | withdraw 10 | 409, bakiye 100 (R-3.3) | **200, bakiye 90, CLOSED** | ✘ H-10 |
+
+_ST-18 ile ST-24 farkı:_ ST-18'de kapalı hesabın bakiyesi 0 olduğu için 409 (durum) ile 422 (yetersiz bakiye) aynı anda
+geçerli, belge öncelik vermiyor, bu yüzden yalnızca "red (4xx)" doğrulanır. ST-24 bakiyeli bir kapalı hesap kullanır; böyle
+bir hesap ancak H-08 ile oluşabildiği için hazırlık başarısız olursa test `assumeTrue` ile **atlanır** (kırmızı sayılmaz):
+bir hata diğerinin testini maskelemesin.
 
 **Kapsam:** Bütün durumlar (0-geçiş kapsamı) ve diyagramdaki bütün geçerli geçişler (1-geçiş kapsamı: ACTIVE→FROZEN,
 FROZEN→ACTIVE, ACTIVE→CLOSED, FROZEN→CLOSED) kapsandı. Diyagramda görünmeyen **geçersiz geçişler** tablodaki
@@ -351,16 +361,22 @@ adımlar API'yi HTTP ile çağırır. Hata yakalayan senaryolar `@hata` etiketli
 
 ## 6. Entegrasyon ve API Testleri
 
+### 6.1 MockMvc
+
 **MockMvc** (`AccountControllerIntegrationTest` şablon iskeleti dahil, `TransactionControllerIntegrationTest`): **28 test**
 (MVC-xx). 12 endpoint'in hepsi için en az bir başarılı ve bir hatalı istek; durum kodu ve JSON gövdesi (§7 hata biçimi
 dahil) doğrulanır. Hata yakalayan doğrulamalar ayrı metotlarda: 21 ✔, 7 `@hata` ✘
 (`getAccount_bulunamayan_404Donmeli` H-01, MVC-02 H-02, MVC-13 H-04, MVC-23 H-09, MVC-26 H-08, MVC-15c H-11, MVC-16 H-12).
 
-**Postman** (`docs/postman/bankaccount.postman_collection.json`, 28 istek, her istekte `pm.test`, hesap numarası
-`hesapNo`/`hedefNo`/`sifirNo` ortam değişkenleriyle taşınır). newman ile yerelde koşuldu: [yerel özet](postman/sonuclar/yerel-ozet.md)
-(şablon öncesi canlı koşum: [canlı özet](postman/sonuclar/canli-ozet.md)). Ortam (environment) dosyası repoya konmadı.
+### 6.2 Postman
 
-| Test ID | Metot | Endpoint | Beklenen Kod | Gerçekleşen Kod | Sonuç |
+**Postman** (`docs/postman/bankaccount.postman_collection.json`, 28 istek, her istekte `pm.test`, hesap numarası
+`hesapNo`/`hedefNo`/`sifirNo` ortam değişkenleriyle taşınır). Ödevin istediği gibi **canlı servise** (25.11.2026) ve şablon
+gelince yerelde de newman ile koşuldu: [canlı özet](postman/sonuclar/canli-ozet.md) · [yerel özet](postman/sonuclar/yerel-ozet.md).
+İki ortamda kırmızı istekler birebir aynı (API-04, 07, 13, 16, 23, 26). İki ortam için iki Postman Environment kullanılır
+(`baseUrl` = `http://localhost:8080` / `https://lab.mykucukkara.com/s/<token>`); token içerdiği için ortam dosyaları repoya konmadı.
+
+| Test ID | Metot | Endpoint | Beklenen Kod | Gerçekleşen Kod (yerel = canlı) | Sonuç |
 |---|---|---|---|---|---|
 | API-01 | POST | /api/accounts (geçerli) | 201 | 201 | ✔ |
 | API-02 | POST | /api/accounts (bakiye yok) | 201 | 201 | ✔ |
@@ -391,48 +407,89 @@ dahil) doğrulanır. Hata yakalayan doğrulamalar ayrı metotlarda: 21 ✔, 7 `@
 | API-27 | POST | /api/accounts/{no}/close (bakiye 0, yeni hesap) | 200 | 200 | ✔ |
 | API-28 | POST | /api/accounts/{olmayan}/close | 404 | 404 | ✔ |
 
-Sonuç: 22 ✔, 6 ✘. Hepsi kara kutu testlerinin bulduğu hatalarla aynı. **Hata maskeleme düzeltmesi:** API-27'nin ilk sürümü
-100 TL'lik hesaptan önce tam bakiyeyi çekip sonra kapatıyordu. Uygulamada çekim H-06 yüzünden reddediliyor, bakiyeli kapatma
-da H-08 yüzünden kabul edildiği için test **yanlış sebeple yeşildi**. İstek, bakiyesi gerçekten 0 olan yeni bir hesapla
-çalışacak şekilde düzeltildi.
+Sonuç: 22 ✔, 6 ✘ (yerelde ve canlıda aynı). Hepsi kara kutu testlerinin bulduğu hatalarla aynı. **Hata maskeleme düzeltmesi:**
+API-27'nin ilk sürümü 100 TL'lik hesaptan önce tam bakiyeyi çekip sonra kapatıyordu. Uygulamada çekim H-06 yüzünden
+reddediliyor, bakiyeli kapatma da H-08 yüzünden kabul edildiği için test **yanlış sebeple yeşildi** (25.11 canlı koşumu bu eski
+sürümle yapıldı). İstek, bakiyesi gerçekten 0 olan yeni bir hesapla çalışacak şekilde düzeltildi ve yerelde yeniden koşuldu.
+
+### 6.3 Canlı Servis Kabul ve Keşif Testi (ödev 5.9)
+
+Canlı servise (`https://lab.mykucukkara.com`, öğrenciye özel örnek) yalnızca API üzerinden erişilerek gereksinimlere uyup
+uymadığı sistematik biçimde denendi. Her senaryoda yeni hesap açıldı. Token hiçbir dosyada yok: JUnit için ortam değişkeni
+(`BIL002_TOKEN`), Postman için Environment, JMeter için komut satırı parametresi.
+
+| Ne koşuldu (25.11.2026) | Nasıl | Sonuç |
+|---|---|---|
+| Bütün HTTP tabanlı test takımı (kara kutu, BDD, duman) | `mvnw test -Dhedef=canli` (aynı testler, adres canlı) | 112 test: 86 ✔, **26 `@hata` ✘**. Ayrıntı: [docs/canli/canli-kosum-25-11-2026.md](canli/canli-kosum-25-11-2026.md) |
+| Postman koleksiyonu | newman, canlı Environment | 6 ✘ (H-01, H-02, H-04, H-08, H-09, H-12) |
+| JMeter yük ve eşzamanlılık | S1, S2, S3 + tutarlılık kontrolleri | H-13, H-14 (Bölüm 7) |
+
+**Bulgular:** Canlıda sapan her davranış Bölüm 9'da kanıtlı bir hata kaydı olarak yer alıyor (H-01 … H-14). Şablon gelince
+aynı testler hocanın koduna karşı yerelde koşuldu: canlıda kırmızı olan her test yerelde de kırmızı, yeşil olanlar yeşil.
+Canlı Servis Rehberi'nin dediği gibi ("çalıştığınız kod ile sunucudaki kod aynıdır") iki ortamın davranışı aynı çıktı.
+
+**Yalnızca canlı servis / eşzamanlılık altında bulunanlar:** H-13 ve H-14 yalnızca eşzamanlı yük altında görünüyor (tek
+istekle üretilemiyor). Canlı servise özgü bir gözlem: sunucu saati **UTC** (G-6'ya göre canlıda "gün" 03:00 TR'de değişir);
+bu yüzden günlük limitin sıfırlanması (H-15) canlıda kara kutuyla görülemedi, beyaz kutuda yerelde kanıtlandı.
+
+**Yeniden koşmak için (öğrenci, portalda örneği başlattıktan sonra; token hiçbir dosyaya yazılmaz):**
+
+```powershell
+$env:BIL002_TOKEN="<token>"; .\mvnw.cmd test -Dgroups=hata -Dhedef=canli
+```
 
 ## 7. Performans Testi Sonuçları
 
-JMeter 5.6.3, komut satırından (`performans/bankaccount-yuk-testi.jmx`). Hedef: hocanın kodu yerelde
-(`mvn spring-boot:run`, http://localhost:8080). Senaryolar sırayla koştu. Sonuçlar ve yorum:
-[performans/sonuclar/OZET.md](../performans/sonuclar/OZET.md), ham veri `performans/sonuclar/yerel/sonuc.csv`, HTML rapor
-`performans/sonuclar/yerel/html/index.html`, ekran görüntüsü:
+JMeter 5.6.3, komut satırından (`performans/bankaccount-yuk-testi.jmx`). Ödevin istediği gibi yük testi **canlı servise karşı**
+yapıldı (25.11.2026, token `-J` parametresiyle verildi, dosyaya yazılmadı). Şablon gelince aynı plan hocanın koduna karşı
+yerelde de koşuldu. Sonuçlar ve yorum: [performans/sonuclar/OZET.md](../performans/sonuclar/OZET.md) · canlı:
+`performans/sonuclar/canli-25-11/` · yerel: `performans/sonuclar/yerel/` (her birinde `sonuc.csv` + `html/index.html` + `dashboard.png`).
 
-![JMeter](../performans/sonuclar/yerel/dashboard.png)
+![JMeter canlı](../performans/sonuclar/canli-25-11/dashboard.png)
+
+### 7.1 Canlı servis (ana sonuç)
+
+| Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
+|---|---|---|---|---|---|
+| S1 yatırma (1 TL) + bakiye sorgulama, 60 sn | 50 | 779 | 1.308 | 42,1 | 0,00 |
+| S2 karşılıklı transfer (10 TL), 30 sn | 20 | 989 | 3.263 | 15,0 | 2,10 |
+| S3 hesap açma (20 × 10) | 20 | 608 | 1.291 | 15,6 | 0,00 |
+
+| Kontrol (tearDown, JSR223 Groovy) | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|
+| S1: son bakiye = başarılı yatırma × 1 TL | 1.447 TL | **1.324 TL** (123 TL kayıp; 1.447 SUCCESS kayıt var, 112 kayıt grubu aynı `balanceAfter`'ı taşıyor) | ✘ H-13 |
+| S2: transferler 200 dönmeli, A + B = 20.000 | 0 × 500, 20.000 | **11 transfer 500** (525'ten); bu koşumda toplam korundu, ek küçük patlamalarda 10.010 / 9.990 ölçüldü | ✘ H-14 |
+| S3: 200 hesabın numarası benzersiz | 200 | 200 benzersiz, biçim hatası yok | ✔ |
+
+### 7.2 Yerel (hocanın kodu, karşılaştırma)
 
 | Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
 |---|---|---|---|---|---|
 | S1 yatırma (1 TL) + bakiye sorgulama, 60 sn | 50 | 3,1 | 5 | 218 (109 + 109) | 0,00 |
 | S2 karşılıklı transfer (10 TL), 30 sn | 20 | 3,7 | 6 | 166 (83 + 83) | 9,83 |
 | S3 hesap açma (20 × 10) | 20 | 1,8 | 3 | 103,8 | 0,00 |
-| **Toplam** | | **3** | | **196** | **2,69** |
 
-**Tutarlılık kontrolleri (tearDown, JSR223 Groovy):**
+Tutarlılık: S1 6.529 başarılı yatırma → bakiye **3.280 TL** (H-13) · S2 4.955 transferden **487'si 500**, toplam 20.000 yerine
+**19.870** (H-14) · S3 200 benzersiz ✔. Uygulama logunda 500'lerin sebebi: `CannotAcquireLockException: Deadlock detected`.
 
-| Kontrol | Beklenen | Gerçekleşen | Sonuç |
-|---|---|---|---|
-| S1: son bakiye = başarılı yatırma × 1 TL | 6.529 TL | **3.280 TL** (3.249 TL kayıp; 6.529 isteğin hepsi 200 döndü) | ✘ H-13 |
-| S2: transferler 200 dönmeli | 0 × 500 | **487 × 500** (4.955 transferin %9,8'i) | ✘ H-14 |
-| S2: A + B = 20.000 TL (G-5) | 20.000 | **19.870** (A 9.890, B 9.980) | ✘ H-14 |
-| S3: 200 hesabın numarası benzersiz | 200 | 200 benzersiz, biçim hatası yok | ✔ |
+### 7.3 Yorum
 
-**Yorum:**
-- **Darboğaz yok:** uygulama ve JMeter aynı makinede olduğu için ağ gecikmesi yok; ortalama 3 ms, 90p ≤ 6 ms. Şablon
-  gelmeden önce canlı servise karşı koşumda ortalama ~0,8 sn, S2 90p 3,3 sn ölçülmüştü (ağ + paylaşılan sunucu,
-  `performans/sonuclar/canli-25-11/`). Yanıt süresi ortama bağlıdır; ama aşağıdaki doğruluk hataları **iki ortamda da** çıktı.
-- **Eşzamanlılık hataya yol açtı mı? Evet, en ciddi iki hata sadece yük altında görüldü:**
+- **Darboğaz:** Canlıda 50 eşzamanlı kullanıcıda ortalama ~0,8 sn, p90 ~1,3 sn; paylaşılan bir sunucu için kabul edilebilir
+  ama "hızlı" değil. En yavaş işlem transfer (p90 3,3 sn): iki hesabın birlikte güncellendiği tek işlem bu, 500 hatalarının
+  hepsi de burada. Ortalama tek başına yanıltıcı olurdu, o yüzden p90'a baktık. Yerelde aynı istekler 3 ms sürüyor: canlıdaki
+  süre büyük ölçüde ağ ve paylaşılan sunucu kaynaklı, uygulamanın kendisi darboğaz değil.
+- **Eşzamanlılık hataya yol açtı mı? Evet, en ciddi iki hata sadece yük altında görüldü (iki ortamda da):**
   - **H-13:** Bakiye kilitsiz "oku → topla → yaz" ile güncelleniyor. Aynı anda gelen iki istek aynı eski bakiyeyi okuyunca
     birinin yazdığı kayboluyor (kayıp güncelleme, *lost update*). Her istek 200 döndüğü için dışarıdan fark edilmiyor.
-  - **H-14:** A→B ve B→A transferleri iki hesabı ters sırada kilitlediğinde H2 kilitlenme (*deadlock*) bulup işlemi geri
-    alıyor; uygulama bunu 500 olarak döndürüyor (§7'de 500 yalnızca beklenmeyen hata içindir). Başarılı transferler
-    arasındaki kayıp güncellemeler yüzünden toplam da korunmuyor (G-5).
+  - **H-14:** Eşzamanlı transferlerde toplam bakiye korunmuyor (G-5) ve geçerli transferler reddediliyor: A→B ve B→A
+    transferleri iki hesabı ters sırada kilitleyince veritabanı kilitlenme (*deadlock*) görüp işlemi geri alıyor, istemci
+    500 alıyor.
+- Yerelde hata oranı daha yüksek (%9,8'e karşı %2,1), çünkü istekler çok daha hızlı geldiği için çakışma ihtimali artıyor.
 - Tek tek isteklerle yapılan hiçbir fonksiyonel test bunları bulamazdı. Aynı iki hata JUnit'te `EszamanlilikTest`
   (EZ-01, EZ-02) ile de tekrarlanabilir biçimde yakalandı.
+
+**Çalıştırma:** canlı `-Jprotocol=https -Jhost=lab.mykucukkara.com -Jport=443 -Jonek=/s/<TOKEN>`; yerel parametresiz
+(varsayılan `http://localhost:8080`).
 
 ## 8. CI/CD Pipeline
 
@@ -455,7 +512,7 @@ Ekran görüntüsü: commit `6e835db`, çalışma #18, durum **Success**, 4 arti
 1 error / Process completed with exit code 1" notu, `continue-on-error` ile çalışan **@hata adımından** gelir: o adımda
 testlerin kırmızı olması beklenir ve pipeline'ı bozmaz.
 
-Son commit'te pipeline yeşil. Summary sayfasındaki özet: **Toplam 66 · Hatayı yakalayan (kırmızı) 55 · Geçen 11**
+Son commit'te pipeline yeşil. Summary sayfasındaki özet: **Toplam 67 · Hatayı yakalayan (kırmızı) 56 · Geçen 11**
 (geçen 11, parametreli BVA/EP tablolarında `@hata` etiketli metodun doğru çalışan satırlarıdır).
 
 ## 9. Bulunan Hatalar
@@ -474,15 +531,19 @@ testlerle bulunmuştu; H-15 şablon kodu üzerindeki beyaz kutu çalışmasında
 | H-07 | PREMIUM hesapta günlük toplam tam 20.000 TL çekilemiyor | BVA, beyaz kutu | Orta |
 | H-08 | Bakiyesi olan hesap kapatılabiliyor | Durum geçiş, BDD, MockMvc, Postman | Kritik |
 | H-09 | Zaten FROZEN olan hesap tekrar dondurulabiliyor | Durum geçiş, BDD, MockMvc, Postman | Orta |
-| H-10 | FROZEN hesaptan para çekilebiliyor | Durum geçiş, BDD | Yüksek |
+| H-10 | FROZEN / CLOSED hesaptan para çekilebiliyor | Durum geçiş, BDD, kod incelemesi | Yüksek |
 | H-11 | FROZEN / CLOSED hedef hesaba transfer yapılabiliyor | Karar tablosu, durum geçiş, BDD, MockMvc, statik analiz (PMD ipucu) | Yüksek |
-| H-12 | Aynı hesaba transfer kabul ediliyor | Karar tablosu, BDD, MockMvc, Postman | Orta |
+| H-12 | Aynı hesaba transfer kabul ediliyor | Karar tablosu, BDD, MockMvc, Postman | Yüksek |
 | H-13 | Eşzamanlı yatırmalarda kayıp güncelleme (para kayboluyor) | Performans (JMeter), eşzamanlılık | Kritik |
-| H-14 | Eşzamanlı transferlerde 500 dönüyor ve toplam bakiye korunmuyor | Performans (JMeter), eşzamanlılık | Kritik |
+| H-14 | Eşzamanlı transferlerde toplam bakiye korunmuyor, geçerli transferler 500 ile reddediliyor | Performans (JMeter), eşzamanlılık | Kritik |
 | H-15 | Günlük çekim limitine önceki günlerin çekimleri de sayılıyor (limit her gün sıfırlanmıyor) | Beyaz kutu (kod incelemesi + veriyle zaman kontrolü) | Yüksek |
 
 > "Sadece canlıda / yük altında mı?" sütunu: H-01 … H-12 ve H-15 **hayır** (yerelde de, canlıda da tek istekle üretiliyor);
-> H-13 ve H-14 **evet, yalnızca eşzamanlı yük altında**.
+> H-13 ve H-14 **evet, yalnızca eşzamanlı yük altında** (canlıda ve yerelde).
+>
+> **Etki seviyeleri** ödev tanımına göre verildi: Kritik = para kaybı / yanlış bakiye (H-04, H-13, H-14; H-08'de R-7.2'nin kendisi
+> "müşterinin parası kaybolmamalıdır" dediği için Kritik), Yüksek = yasaklı işleme izin (H-02, H-10, H-11, H-12, H-15'te izinli
+> işlemin kalıcı olarak engellenmesi), Orta = sınırda yanlış davranış / yanlış hata kodu, Düşük = kayıt eksiği.
 
 ### H-01: Olmayan hesap sorgusu 404 yerine 200 dönüyor
 | Alan | İçerik |
@@ -574,13 +635,13 @@ testlerle bulunmuştu; H-15 şablon kodu üzerindeki beyaz kutu çalışmasında
 | Teknik / Etki | Durum geçiş (geçersiz geçiş) / Orta (yanlış hata kodu) |
 | Sadece canlıda / yük altında mı? | Hayır · yük gerekmiyor |
 
-### H-10: FROZEN hesaptan para çekilebiliyor
+### H-10: FROZEN / CLOSED hesaptan para çekilebiliyor
 | Alan | İçerik |
 |---|---|
-| İhlal edilen gereksinim | R-3.3, §4.3 (FROZEN hesapta para çekme ✘) |
-| Yeniden üretme | 100 TL hesabı `freeze` → `withdraw 10` |
-| Beklenen / Gerçekleşen | 409, bakiye 100 / 200, bakiye 90. FROZEN hesaba yatırma, faiz ve transfer gönderme doğru reddediliyor; kodda `withdraw` içinde durum kontrolü (`requireActive`) yok |
-| Yakalayan test | `DurumGecisTest.st13_dondurulmusHesaptanCekim_reddedilmeli`, `para_cekme.feature` "Dondurulmuş hesaptan para çekilemez" |
+| İhlal edilen gereksinim | R-3.3 ("FROZEN veya CLOSED hesaptan çekim reddedilir"), §4.3, §7 (409) |
+| Yeniden üretme | (1) 100 TL hesabı `freeze` → `withdraw 10`. (2) 100 TL hesabı `close` (H-08 yüzünden kapanır) → `withdraw 10` |
+| Beklenen / Gerçekleşen | 409, bakiye 100 / 200, bakiye 90. Kapalı hesapta da aynı: 200, bakiye 90, durum CLOSED. FROZEN hesaba yatırma, faiz ve transfer gönderme doğru reddediliyor; kodda `withdraw` içinde durum kontrolü (`requireActive`) yok |
+| Yakalayan test | `DurumGecisTest.st13_dondurulmusHesaptanCekim_reddedilmeli`, `st24_bakiyeliKapaliHesaptanCekim_reddedilmeli`, `para_cekme.feature` "Dondurulmuş hesaptan para çekilemez" |
 | Teknik / Etki | Durum geçiş (izin matrisi), BDD / Yüksek (yasak işleme izin) |
 | Sadece canlıda / yük altında mı? | Hayır · yük gerekmiyor |
 
@@ -601,7 +662,7 @@ testlerle bulunmuştu; H-15 şablon kodu üzerindeki beyaz kutu çalışmasında
 | Yeniden üretme | `transfer {"fromAccount":X,"toAccount":X,"amount":100}` |
 | Beklenen / Gerçekleşen | 400 / 200; net bakiye değişmiyor ama hesaba 2 TRANSFER/SUCCESS kaydı yazılıyor (giden + gelen) |
 | Yakalayan test | `AccountServiceBlackBoxTest.transfer_ayniHesap_reddedilmeli`, `KararTablosuTest.kt06_ayniHesap_400`, `TransactionControllerIntegrationTest.api16_transfer_ayniHesap_400`, `transfer.feature` "Bir hesaptan kendisine transfer yapılamaz", Postman API-16 |
-| Teknik / Etki | Karar tablosu, BDD / Orta |
+| Teknik / Etki | Karar tablosu, BDD / Yüksek (yasaklı işleme izin; net bakiye değişmese de hesaba 2 sahte TRANSFER kaydı yazılıyor) |
 | Sadece canlıda / yük altında mı? | Hayır · yük gerekmiyor |
 
 ### H-13: Eşzamanlı yatırmalarda kayıp güncelleme
@@ -609,17 +670,17 @@ testlerle bulunmuştu; H-15 şablon kodu üzerindeki beyaz kutu çalışmasında
 |---|---|
 | İhlal edilen gereksinim | R-2.5 ("yeni bakiye = eski bakiye + amount"), R-2.6 |
 | Yeniden üretme | Aynı hesaba aynı anda çok sayıda `deposit 1` (JMeter S1: 50 kullanıcı × 60 sn; JUnit EZ-01: 20 iş parçacığıyla 100 istek) |
-| Beklenen / Gerçekleşen | Her 200 yanıtı bakiyeye yansımalı / JMeter: 6.529 başarılı yatırma, bakiye **3.280 TL** (3.249 TL kayıp). JUnit: 100 yanıtın hepsi 200, bakiye **13 TL**. Neden: bakiye kilitsiz oku-değiştir-yaz ile güncelleniyor |
+| Beklenen / Gerçekleşen | Her 200 yanıtı bakiyeye yansımalı / JMeter: 6.529 başarılı yatırma, bakiye **3.280 TL** (3.249 TL kayıp). JUnit: 100 yanıtın hepsi 200, bakiye **13 TL** (sayılar koşumdan koşuma değişir, kırmızılık her seferinde tekrarlanır). Canlı (25.11): 1.447 yatırma → 1.324 TL. Neden: bakiye kilitsiz oku-değiştir-yaz ile güncelleniyor |
 | Yakalayan test | `EszamanlilikTest.ez01_esZamanliYatirma_kayipGuncellemeOlmamali`, JMeter tearDown "KONTROL S1" |
 | Teknik / Etki | Performans (JMeter), eşzamanlılık testi / **Kritik** (para kaybı) |
 | Sadece canlıda / yük altında mı? | **Evet, yalnızca eşzamanlı yük altında** (yerelde ve canlıda). Tek tek isteklerde görünmüyor |
 
-### H-14: Eşzamanlı transferlerde 500 dönüyor ve toplam bakiye korunmuyor
+### H-14: Eşzamanlı transferlerde toplam bakiye korunmuyor
 | Alan | İçerik |
 |---|---|
 | İhlal edilen gereksinim | G-5 (atomiklik), R-4.6, §7 (500 yalnızca beklenmeyen durumda) |
 | Yeniden üretme | İki hesap arasında aynı anda karşılıklı 10 TL transferler (JMeter S2: 20 kullanıcı × 30 sn; JUnit EZ-02: 60 paralel istek) |
-| Beklenen / Gerçekleşen | Geçerli transferler 200, toplam sabit / JMeter: 4.955 transferden **487'si 500**, toplam 20.000 yerine **19.870**. JUnit: 60 transferden **24'ü 500**, toplam 10.000 yerine **10.030**. Uygulama logu: `CannotAcquireLockException: Deadlock detected` (iki hesap ters sırada kilitleniyor) |
+| Beklenen / Gerçekleşen | Toplam sabit kalmalı (G-5), bakiyesi yeten geçerli transferler gerçekleşmeli (R-4.6) / **Asıl ihlal: toplam bozuluyor** (para yoktan var oluyor ya da kayboluyor): JMeter yerel 20.000 yerine **19.870**, JUnit 10.000 yerine **10.030**, canlıda 10.010 / 9.990. Ayrıca geçerli transferler reddediliyor: JMeter yerel 4.955 transferden **487'si 500**, canlıda 525'ten 11'i, JUnit 60'tan 24'ü. 500'ün sebebi uygulama logunda `CannotAcquireLockException: Deadlock detected` (iki hesap ters sırada kilitleniyor). Sayılar koşumdan koşuma değişir |
 | Yakalayan test | `EszamanlilikTest.ez02_esZamanliTransfer_toplamKorunmali`, JMeter S2 + tearDown "KONTROL S2b" |
 | Teknik / Etki | Performans (JMeter), eşzamanlılık testi / **Kritik** (yanlış bakiye) |
 | Sadece canlıda / yük altında mı? | **Evet, yalnızca eşzamanlı yük altında** |
