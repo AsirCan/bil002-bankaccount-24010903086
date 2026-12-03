@@ -166,6 +166,23 @@
                     <includeTestSourceDirectory>false</includeTestSourceDirectory>
                 </configuration>
             </plugin>
+
+            <!-- EK (öğrenci): ikinci statik analiz aracı, bilgi amaçlı: mvn pmd:pmd veya mvn pmd:check -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>3.26.0</version>
+                <configuration>
+                    <includeTests>false</includeTests>
+                    <format>xml</format>
+                    <printFailingErrors>true</printFailingErrors>
+                    <rulesets>
+                        <ruleset>category/java/bestpractices.xml</ruleset>
+                        <ruleset>category/java/errorprone.xml</ruleset>
+                        <ruleset>category/java/design.xml</ruleset>
+                    </rulesets>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>
