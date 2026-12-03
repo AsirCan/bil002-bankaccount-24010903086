@@ -1,14 +1,22 @@
-[ERROR] Tests run: 5, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 6.055 s <<< FAILURE! -- in TDD � Hesap �zeti (GET /api/accounts/{no}/summary)
-[ERROR] tr.edu.sakarya.bil002.integration.HesapOzetiTesti.tdd03_ozet_islemsizHesap -- Time elapsed: 1.778 s <<< FAILURE!
+# TDD kırmızı adım çıktısı (şablon kodu üzerinde, 03.12.2026)
+# Komut: mvnw test -Dtest=HesapOzetiTest   (endpoint henüz yok → 404)
+
+-------------------------------------------------------------------------------
+Test set: tr.edu.sakarya.bil002.integration.HesapOzetiTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 10.63 s <<< FAILURE! -- in tr.edu.sakarya.bil002.integration.HesapOzetiTest
+tr.edu.sakarya.bil002.integration.HesapOzetiTest.tdd03_ozet_islemsizHesap -- Time elapsed: 1.079 s <<< FAILURE!
 java.lang.AssertionError: Status expected:<200> but was:<404>
-	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
-	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
-[ERROR] tr.edu.sakarya.bil002.integration.HesapOzetiTesti.tdd02_ozet_transferVeFaizToplamaGirmez -- Time elapsed: 0.043 s <<< FAILURE!
+
+tr.edu.sakarya.bil002.integration.HesapOzetiTest.tdd02_ozet_transferVeFaizToplamaGirmez -- Time elapsed: 0.381 s <<< FAILURE!
 java.lang.AssertionError: Status expected:<200> but was:<404>
-	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
-	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
-[ERROR] tr.edu.sakarya.bil002.integration.HesapOzetiTesti.tdd01_ozet_basariliIslemlerToplanir -- Time elapsed: 0.050 s <<< FAILURE!
+
+tr.edu.sakarya.bil002.integration.HesapOzetiTest.tdd01_ozet_basariliIslemlerToplanir -- Time elapsed: 0.075 s <<< FAILURE!
 java.lang.AssertionError: Status expected:<200> but was:<404>
-	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
-	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
-[ERROR] tr.edu.sakarya.bil002.integration.HesapOzetiTesti.tdd05_ozet_kapaliHesap -- Time elapsed: 0.018 s <<< FAILURE!
+
+tr.edu.sakarya.bil002.integration.HesapOzetiTest.tdd05_ozet_kapaliHesap -- Time elapsed: 0.025 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+
+tr.edu.sakarya.bil002.integration.HesapOzetiTest.tdd04_ozet_olmayanHesap404 -- Time elapsed: 0.014 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.message" expected:<Hesap bulunamadı: 9999999999> but was:<No static resource api/accounts/9999999999/summary.>
+
