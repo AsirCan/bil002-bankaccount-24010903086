@@ -1,68 +1,55 @@
-# PMD statik analiz çıktısı (src/main)
+# PMD statik analiz çıktısı (src/main, şablon kodu)
 
-Kural setleri: bestpractices, errorprone, design · Komut: `mvnw pmd:pmd` · Toplam **47** bulgu
+Kural setleri: bestpractices, errorprone, design · Komut: `mvn pmd:pmd` (CI'da bilgi amaçlı adım) · Toplam **23** bulgu
+
+> Satır numaraları bu repodaki dosyaya göredir. `AccountService`'e TDD özelliği eklendiği için şablondaki
+> özgün dosyada `getSummary` sonrasındaki satırlar 8 satır yukarıdadır (ör. 201 → 193).
 
 ## Kurala göre
 
 | Kural | Kategori | Adet |
 |---|---|---|
-| LawOfDemeter | Design | 31 |
-| MissingSerialVersionUID | Error Prone | 6 |
-| ExceptionAsFlowControl | Design | 3 |
-| DataClass | Design | 2 |
-| AvoidLiteralsInIfCondition | Error Prone | 2 |
+| DataClass | Design | 6 |
+| LawOfDemeter | Design | 6 |
+| MissingSerialVersionUID | Error Prone | 4 |
+| GuardLogStatement | Best Practices | 4 |
 | UseUtilityClass | Design | 1 |
 | TooManyMethods | Design | 1 |
-| CyclomaticComplexity | Design | 1 |
+| UnusedFormalParameter | Best Practices | 1 |
 
 ## Bütün bulgular
 
 | Dosya | Satır | Kural | Öncelik | Mesaj |
 |---|---|---|---|---|
-| BankAccountApplication.java | 12 | UseUtilityClass | 3 | This utility class has a non-private constructor |
-| exception/AccountNotFoundException.java | 7 | MissingSerialVersionUID | 3 | Classes implementing Serializable should set a serialVersionUID |
-| exception/AccountStateException.java | 7 | MissingSerialVersionUID | 3 | Classes implementing Serializable should set a serialVersionUID |
-| exception/BusinessException.java | 9 | MissingSerialVersionUID | 3 | Classes implementing Serializable should set a serialVersionUID |
-| exception/InsufficientBalanceException.java | 7 | MissingSerialVersionUID | 3 | Classes implementing Serializable should set a serialVersionUID |
-| exception/InvalidInputException.java | 7 | MissingSerialVersionUID | 3 | Classes implementing Serializable should set a serialVersionUID |
-| exception/LimitExceededException.java | 7 | MissingSerialVersionUID | 3 | Classes implementing Serializable should set a serialVersionUID |
-| model/Account.java | 10 | DataClass | 3 | The class 'Account' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=16, WMC=16) |
-| model/Transaction.java | 10 | DataClass | 3 | The class 'Transaction' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=16, WMC=16) |
-| service/AccountService.java | 29 | TooManyMethods | 3 | This class has too many methods, consider refactoring it. |
-| service/AccountService.java | 90 | LawOfDemeter | 3 | Call to `getAccountType` on foreign value `account` (degree 1) |
-| service/AccountService.java | 92 | LawOfDemeter | 3 | Call to `getAccountType` on foreign value `account` (degree 1) |
-| service/AccountService.java | 92 | LawOfDemeter | 3 | Call to `getDepositLimit` on foreign value `account.getAccountType()` (degree 2) |
-| service/AccountService.java | 94 | ExceptionAsFlowControl | 3 | Exception thrown at line 91 is caught in this block. |
-| service/AccountService.java | 99 | LawOfDemeter | 3 | Call to `getBalance` on foreign value `account` (degree 1) |
-| service/AccountService.java | 116 | LawOfDemeter | 3 | Call to `getBalance` on foreign value `account` (degree 1) |
-| service/AccountService.java | 118 | LawOfDemeter | 3 | Call to `getAccountType` on foreign value `account` (degree 1) |
-| service/AccountService.java | 123 | ExceptionAsFlowControl | 3 | Exception thrown at line 116 is caught in this block. |
-| service/AccountService.java | 123 | ExceptionAsFlowControl | 3 | Exception thrown at line 121 is caught in this block. |
-| service/AccountService.java | 128 | LawOfDemeter | 3 | Call to `getBalance` on foreign value `account` (degree 1) |
-| service/AccountService.java | 140 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
-| service/AccountService.java | 142 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
-| service/AccountService.java | 152 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
-| service/AccountService.java | 154 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
-| service/AccountService.java | 164 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
-| service/AccountService.java | 167 | LawOfDemeter | 3 | Call to `getBalance` on foreign value `account` (degree 1) |
-| service/AccountService.java | 168 | LawOfDemeter | 3 | Call to `getBalance` on foreign value `account` (degree 1) |
-| service/AccountService.java | 179 | LawOfDemeter | 3 | Call to `getAccountType` on foreign value `account` (degree 1) |
-| service/AccountService.java | 180 | LawOfDemeter | 3 | Call to `getBalance` on foreign value `account` (degree 1) |
-| service/AccountService.java | 180 | LawOfDemeter | 3 | Call to `multiply` on foreign value `account.getBalance()` (degree 2) |
-| service/AccountService.java | 182 | LawOfDemeter | 3 | Call to `getBalance` on foreign value `account` (degree 1) |
-| service/AccountService.java | 198 | AvoidLiteralsInIfCondition | 3 | Avoid using literals in if statements |
-| service/AccountService.java | 201 | AvoidLiteralsInIfCondition | 3 | Avoid using literals in if statements |
-| service/AccountService.java | 229 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
-| service/AccountService.java | 231 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
-| service/TransactionService.java | 65 | LawOfDemeter | 3 | Call to `getType` on foreign value `t` (degree 1) |
-| service/TransactionService.java | 66 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `t` (degree 1) |
-| service/TransactionService.java | 67 | LawOfDemeter | 3 | Call to `getTimestamp` on foreign value `t` (degree 1) |
-| service/TransactionService.java | 67 | LawOfDemeter | 3 | Call to `toLocalDate` on foreign value `t.getTimestamp()` (degree 2) |
-| service/TransactionService.java | 98 | LawOfDemeter | 3 | Call to `getType` on foreign value `t` (degree 1) |
-| service/TransactionService.java | 98 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `t` (degree 1) |
-| service/TransactionService.java | 106 | CyclomaticComplexity | 3 | The method 'transfer(String, String, BigDecimal)' has a cyclomatic complexity of 11. |
-| service/TransactionService.java | 122 | LawOfDemeter | 3 | Call to `getBalance` on foreign value `source` (degree 1) |
-| service/TransactionService.java | 126 | LawOfDemeter | 3 | Call to `getBalance` on foreign value `source` (degree 1) |
-| service/TransactionService.java | 127 | LawOfDemeter | 3 | Call to `getBalance` on foreign value `target` (degree 1) |
-| service/TransactionService.java | 144 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
-| service/TransactionService.java | 146 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
+| BankAccountApplication.java | 7 | UseUtilityClass | 3 | This utility class has a non-private constructor |
+| dto/AccountCreateRequest.java | 3 | DataClass | 3 | The class 'AccountCreateRequest' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=6, WMC=8) |
+| dto/DepositRequest.java | 5 | DataClass | 3 | The class 'DepositRequest' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=4, WMC=6) |
+| dto/TransferRequest.java | 6 | DataClass | 3 | The class 'TransferRequest' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=6, WMC=8) |
+| dto/WithdrawRequest.java | 5 | DataClass | 3 | The class 'WithdrawRequest' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=4, WMC=6) |
+| exception/AccountNotFoundException.java | 3 | MissingSerialVersionUID | 3 | Classes implementing Serializable should set a serialVersionUID |
+| exception/GlobalExceptionHandler.java | 65 | GuardLogStatement | 2 | Logger calls should be surrounded by log level guards. |
+| exception/GlobalExceptionHandler.java | 70 | GuardLogStatement | 2 | Logger calls should be surrounded by log level guards. |
+| exception/InsufficientBalanceException.java | 3 | MissingSerialVersionUID | 3 | Classes implementing Serializable should set a serialVersionUID |
+| exception/InvalidAccountStateException.java | 3 | MissingSerialVersionUID | 3 | Classes implementing Serializable should set a serialVersionUID |
+| exception/LimitExceededException.java | 3 | MissingSerialVersionUID | 3 | Classes implementing Serializable should set a serialVersionUID |
+| model/Account.java | 18 | DataClass | 3 | The class 'Account' is suspected to be a Data Class (WOC=11.111%, NOPA=0, NOAM=16, WMC=20) |
+| model/Transaction.java | 17 | DataClass | 3 | The class 'Transaction' is suspected to be a Data Class (WOC=5.882%, NOPA=0, NOAM=16, WMC=20) |
+| service/AccountService.java | 24 | TooManyMethods | 3 | This class has too many methods, consider refactoring it. |
+| service/AccountService.java | 57 | GuardLogStatement | 2 | Logger calls should be surrounded by log level guards. |
+| service/AccountService.java | 136 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
+| service/AccountService.java | 147 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
+| service/AccountService.java | 158 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
+| service/AccountService.java | 195 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
+| service/AccountService.java | 197 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `account` (degree 1) |
+| service/AccountService.java | 201 | UnusedFormalParameter | 3 | Avoid unused method parameters such as 'target'. |
+| service/AccountService.java | 202 | LawOfDemeter | 3 | Call to `getStatus` on foreign value `source` (degree 1) |
+| service/TransactionService.java | 33 | GuardLogStatement | 2 | Logger calls should be surrounded by log level guards. |
+
+## Değerlendirme
+
+- **UnusedFormalParameter, `AccountService.validateTransferParties` (`target`)**: tek **anlamlı** bulgu. Metot hedef hesabı
+  parametre olarak alıyor ama hiç kullanmıyor; yani hedef hesabın durumu kontrol edilmiyor. Bu, testle kanıtlanan **H-11**'in
+  (FROZEN/CLOSED hedefe transfer) statik analizdeki izidir. Aynı yerde aynı-hesap kontrolü de yok (H-12).
+- GuardLogStatement, MissingSerialVersionUID, TooManyMethods: geçerli ama düşük önemli kod kalitesi bulguları.
+- DataClass, LawOfDemeter, UseUtilityClass: bu proje için yanlış alarm (false positive): DTO/entity sınıfları bilerek veri
+  taşıyor, getter çağrıları basit, `BankAccountApplication` Spring Boot giriş sınıfı.

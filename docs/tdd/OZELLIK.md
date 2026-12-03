@@ -18,6 +18,14 @@
 
 | Adım | Commit mesajı | Ne yapıldı |
 |---|---|---|
-| 🔴 Kırmızı | `test(red): hesap özeti için başarısız test` | `HesapOzetiTesti` yazıldı, kod yok. Testler 404 aldı (adres yok) → kırmızı. Çıktı: `kirmizi-cikti.txt` |
-| 🟢 Yeşil | `feat(green): hesap özeti endpoint'i` | Testi geçiren **en küçük** kod: hesaplama doğrudan controller metodunun içinde |
-| 🔵 Yeniden düzenleme | `refactor: özet hesaplamasını TransactionService'e taşı` | Davranış aynı, testler yeşil: hesaplama servise taşındı, yanıt için `AccountSummary` kaydı (record) eklendi |
+| 🔴 Kırmızı · `171fb1e` | `test(red): hesap özeti için başarısız test` | `integration/HesapOzetiTest` yazıldı, kod yok. Testler 404 aldı (adres yok) → kırmızı. Çıktı: `kirmizi-cikti.txt` |
+| 🟢 Yeşil · `4deefc3` | `feat(green): hesap özeti endpoint'i` | Testi geçiren **en küçük** kod: hesaplama doğrudan `AccountController.getSummary` içinde bir döngüyle, sonuç `Map` |
+| 🔵 Yeniden düzenleme · `e5acacb` | `refactor: özet hesaplamasını TransactionService'e taşı` | Davranış aynı, testler yeşil: hesaplama `TransactionService.summarize`'a, varlık kontrolü `AccountService.getSummary`'ye taşındı, yanıt için `AccountSummary` kaydı (record) eklendi |
+
+## Notlar
+
+- Döngü **hocanın şablon kodu** üzerinde yapıldı. `src/main`'e yalnızca bu özellik eklendi (`AccountSummary`, `AccountController.getSummary`,
+  `AccountService.getSummary`, `TransactionService.summarize`); kasıtlı hataların hiçbirine dokunulmadı.
+- Testlerde reddedilen deneme kullanılmadı: uygulama FAILED kaydı oluşturmuyor (H-03), yeni özelliğin testi mevcut bir
+  kasıtlı hataya takılmamalı. S-4'ün FAILED kısmı beyaz kutuda veriyle doğrulandı (`TransactionServiceWhiteBoxTest`, WB-24).
+- Şablon gelmeden önce aynı özellik kendi referans API'mizde de TDD ile yapılmıştı (`5df5a1e`, `0abffa0`, `444d8de`).

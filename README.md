@@ -1,5 +1,24 @@
 # BankAccount API — BIL 002 Yazılım Doğrulama ve Sınama Dönem Projesi
 
+[![BIL002 CI Pipeline](https://github.com/AsirCan/bil002-bankaccount-24010903086/actions/workflows/ci.yml/badge.svg)](https://github.com/AsirCan/bil002-bankaccount-24010903086/actions/workflows/ci.yml)
+
+> **Öğrenci çalışması · 24010903086.** Bu repo hocanın şablonuyla ([mykucukkara/bankaccount-api](https://github.com/mykucukkara/bankaccount-api))
+> birleştirilerek oluşturuldu. Rapor: **[docs/RAPOR.md](docs/RAPOR.md)** · Kısım 2 (Selenium + Cucumber) ayrı repoda:
+> [bil002-selenium-24010903086](https://github.com/AsirCan/bil002-selenium-24010903086)
+>
+> | Teslim | Konum |
+> |---|---|
+> | Kara kutu (KK, EP, BVA, karar tablosu, durum geçiş, eşzamanlılık) | `src/test/java/.../blackbox/` |
+> | Beyaz kutu + kapsama (`service` dal %100) | `src/test/java/.../whitebox/`, `docs/kapsama/jacoco.csv` |
+> | TDD (hesap özeti) | commit'ler `test(red)` → `feat(green)` → `refactor`, `docs/tdd/` |
+> | BDD (6 feature, Türkçe Gherkin) | `src/test/resources/features/`, `src/test/java/.../bdd/` |
+> | API / entegrasyon (MockMvc + Postman) | `src/test/java/.../integration/`, `docs/postman/` |
+> | Performans (JMeter) | `performans/bankaccount-yuk-testi.jmx`, `performans/sonuclar/` |
+> | Statik analiz (Checkstyle + PMD) | CI, `docs/statik/pmd-bulgular.md` |
+>
+> Sonuç: `@hata` dışı 159 test yeşil, `@hata` etiketli 66 koşumun 55'i kırmızı, **15 hata (H-01 … H-15)**.
+> `src/main`'e yalnızca TDD özelliği eklendi, kasıtlı hatalar düzeltilmedi. Yerelde Maven yoksa `mvn` yerine `./mvnw` (Windows: `mvnw.cmd`).
+
 BankAccount API, hesap açma, para yatırma/çekme, hesaplar arası transfer, hesap dondurma/kapatma
 ve aylık faiz hesaplama işlemlerini sunan basit bir banka hesap yönetim REST servisidir. Uygulama
 Spring Boot 3 ve H2 bellek içi veritabanı ile geliştirilmiştir. **Uygulamada bilerek bırakılmış

@@ -1,5 +1,10 @@
 # Bütün test takımı · canlı servis koşumu (25.11.2026)
 
+> **Tarihsel kayıt.** Bu koşum hocanın şablon reposu verilmeden önce, testler kendi referans API'mize göre yazılmışken
+> canlı servise (`-Dhedef=canli`) karşı yapıldı. Sınıf adları o zamanki adlardır (`...Testi`; şimdi `...Test`).
+> Şablon birleştirildikten sonra aynı testler hocanın koduna karşı yerelde koşuldu: canlıda kırmızı olanların hepsi
+> yerelde de kırmızı (bkz. RAPOR.md, Proje yapısı hakkında not).
+
 | Sınıf | Test | Sonuç | Kırmızıysa ilk mesaj |
 |---|---|---|---|
 | BankAccountApplicationTests | uygulamaBaglamiBaslamali | ✔ |  |
