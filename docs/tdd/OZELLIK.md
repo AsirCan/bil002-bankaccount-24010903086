@@ -28,4 +28,3 @@
   `AccountService.getSummary`, `TransactionService.summarize`); kasıtlı hataların hiçbirine dokunulmadı.
 - Testlerde reddedilen deneme kullanılmadı: uygulama FAILED kaydı oluşturmuyor (H-03), yeni özelliğin testi mevcut bir
   kasıtlı hataya takılmamalı. S-4'ün FAILED kısmı beyaz kutuda veriyle doğrulandı (`TransactionServiceWhiteBoxTest`, WB-24).
-- Şablon gelmeden önce aynı özellik kendi referans API'mizde de TDD ile yapılmıştı (`5df5a1e`, `0abffa0`, `444d8de`).

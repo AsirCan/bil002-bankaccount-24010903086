@@ -15,17 +15,14 @@
 
 ## Proje yapısı hakkında not
 
-- Repo, hocanın şablon reposuyla ([mykucukkara/bankaccount-api](https://github.com/mykucukkara/bankaccount-api))
-  **birleştirilerek** (git merge) oluşturuldu. `src/main` hocanın (kasıtlı hatalı) kodudur. Kasıtlı hatalar
-  **düzeltilmedi**; `src/main`'e yalnızca TDD özelliği eklendi (Bölüm 4). Şablona göre fark: 4 dosyada 42 eklenen satır, 0 silinen satır.
-- Doğru davranışın tek referansı: [docs/GEREKSINIMLER.md](GEREKSINIMLER.md) (değiştirilmedi).
-- Şablon verilmeden önce testler gereksinimlerden tasarlanmış ve hocanın **canlı servisinde** (`lab.mykucukkara.com`)
-  koşulmuştu ([docs/canli/canli-kosum-25-11-2026.md](canli/canli-kosum-25-11-2026.md)). Beklenen sonuçlar koddan değil
-  gereksinimden yazıldığı için şablon gelince testler değişmeden hocanın koduna karşı koşuldu: **canlıda kırmızı olan
-  testlerin tamamı yerelde de kırmızı**. Bu, canlı servisin şablondaki kodu çalıştırdığını da gösterdi.
+- Proje hocanın şablon reposu ([mykucukkara/bankaccount-api](https://github.com/mykucukkara/bankaccount-api)) üzerine kuruldu.
+  `src/main` hocanın (kasıtlı hatalı) kodudur. Kasıtlı hatalar **düzeltilmedi**; `src/main`'e yalnızca TDD özelliği eklendi
+  (Bölüm 4). Şablona göre fark: 4 dosyada 42 eklenen satır, 0 silinen satır.
+- Doğru davranışın tek referansı: [docs/GEREKSINIMLER.md](GEREKSINIMLER.md) (değiştirilmedi). Testlerin beklenen sonuçları
+  koddan değil bu belgeden yazıldı.
 - Hatayı yakalayan (kırmızı) her test metot/senaryo düzeyinde `@Tag("hata")` / `@hata` ile etiketli.
-- Ödevin istediği gibi **API kabul testleri ve performans/eşzamanlılık testleri canlı servise karşı** yapıldı (25.11.2026,
-  Bölüm 6.3 ve 7). Aynı testler şablon gelince yerelde de koşuldu; sonuçlar birebir aynı.
+- Testler yerelde (şablon kodu) koşulur; HTTP üzerinden çalışan testler aynı haliyle **canlı servise** de koşulur
+  (`-Dhedef=canli`). Ödevin istediği API kabul ve performans/eşzamanlılık testleri canlı servise karşı yapıldı (Bölüm 6.3 ve 7).
 
 **Genel sayılar:** 226 otomatik test koşumu (JUnit + Cucumber): `@hata` dışı **159/159 yeşil**, `@hata` **67 koşumun 56'sı
 kırmızı** (geçen 11'i parametreli tabloların doğru çalışan satırları) · 97 kara kutu senaryosu · 24 beyaz kutu testi ·
@@ -339,8 +336,6 @@ kapsama ölçemez. H-15 ancak kod okunup gereksinimle karşılaştırılınca bu
 | 🟢 | `4deefc3` | feat(green): hesap özeti endpoint'i |
 | 🔵 | `e5acacb` | refactor: özet hesaplamasını TransactionService'e taşı |
 
-_Not:_ Şablon gelmeden önce aynı özellik kendi referans API'mizde de TDD ile yapılmıştı (`5df5a1e`, `0abffa0`, `444d8de`).
-Şablon birleştirilince döngü hocanın kodu üzerinde baştan tekrarlandı.
 
 ## 5. BDD Senaryoları
 
@@ -740,7 +735,7 @@ değerinde görünüyor; sınırı test etmeyen bir test takımı bunu kaçırı
 - Bir testin içinde birden fazla kuralı birleştirmezdim. KT-11'de ve Postman API-27'de bir hatanın diğerini maskelediğini
   gördük (API-27'de iki hata birbirini götürüp testi yanlış sebeple yeşil gösteriyordu). Her test tek bir kurala odaklanmalı.
 - Zamana bağlı kuralları (G-6) baştan beyaz kutu gözüyle planlardım; canlı servise karşı kara kutu testleri bunu göremedi.
-- Testleri baştan servis katmanı ve HTTP katmanı olarak ayırırdım; şablon gelince geçiş daha kolay olurdu.
+- Canlı servis koşumlarını her büyük değişiklikten sonra tekrarlayıp sonuçları hemen dosyaya kaydederdim.
 
 ---
 

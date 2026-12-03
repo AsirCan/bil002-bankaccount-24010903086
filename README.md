@@ -2,8 +2,8 @@
 
 [![BIL002 CI Pipeline](https://github.com/AsirCan/bil002-bankaccount-24010903086/actions/workflows/ci.yml/badge.svg)](https://github.com/AsirCan/bil002-bankaccount-24010903086/actions/workflows/ci.yml)
 
-> **Öğrenci çalışması · 24010903086.** Bu repo hocanın şablonuyla ([mykucukkara/bankaccount-api](https://github.com/mykucukkara/bankaccount-api))
-> birleştirilerek oluşturuldu. Rapor: **[docs/RAPOR.md](docs/RAPOR.md)** · Kısım 2 (Selenium + Cucumber) ayrı repoda:
+> **Öğrenci çalışması · 24010903086.** Bu repo hocanın şablonu ([mykucukkara/bankaccount-api](https://github.com/mykucukkara/bankaccount-api))
+> üzerine kuruldu. Rapor: **[docs/RAPOR.md](docs/RAPOR.md)** · Kısım 2 (Selenium + Cucumber) ayrı repoda:
 > [bil002-selenium-24010903086](https://github.com/AsirCan/bil002-selenium-24010903086)
 >
 > | Teslim | Konum |
