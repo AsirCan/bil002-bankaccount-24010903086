@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import tr.edu.sakarya.bil002.dto.AccountSummary;
 import tr.edu.sakarya.bil002.model.Account;
 import tr.edu.sakarya.bil002.model.Transaction;
 import tr.edu.sakarya.bil002.model.TransactionStatus;
@@ -86,6 +87,21 @@ class TransactionServiceWhiteBoxTest {
         kayitEkle(no, TransactionType.DEPOSIT, 900.0, TransactionStatus.SUCCESS, simdi);
 
         assertEquals(100.0, transactionService.getDailyWithdrawalTotal(no), TOLERANS); // §3
+    }
+
+    @Test
+    @DisplayName("WB-24 summarize (TDD özelliği), status filtresi: FAILED DEPOSIT toplama girmez ama sayılır (S-4, S-5)")
+    void summarize_basarisizKayit_toplamaGirmez() {
+        String no = hesapAc(0.0);
+        LocalDateTime simdi = LocalDateTime.now();
+        kayitEkle(no, TransactionType.DEPOSIT, 200.0, TransactionStatus.SUCCESS, simdi);
+        kayitEkle(no, TransactionType.DEPOSIT, 999.0, TransactionStatus.FAILED, simdi);
+
+        AccountSummary ozet = transactionService.summarize(no);
+
+        assertEquals(200.0, ozet.totalDeposited(), TOLERANS);
+        assertEquals(0.0, ozet.totalWithdrawn(), TOLERANS);
+        assertEquals(2, ozet.transactionCount());
     }
 
     // §3 + G-6: günlük toplamda yalnızca bugünün (00:00:00-23:59:59) çekimleri olmalı. Rapor: H-15
