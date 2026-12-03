@@ -28,8 +28,13 @@
 | API-24 | Dondurmayı kaldır → 200, ACTIVE | POST | 200 | 200 | 2/2 | ✔ |
 | API-25 | Dondurmayı kaldır (zaten ACTIVE) → 409 | POST | 409 | 409 | 1/1 | ✔ |
 | API-26 | Kapat (bakiyesi var) → 409 | POST | 409 | 200 | 0/1 | ✘ HTTP 409 |
-| API-27 | Kapat (bakiye 0) → 200, CLOSED | POST | 200 | 200 | 2/2 | ✔ |
-| API-27 | Kapat (bakiye 0) → 200, CLOSED | POST | 200 | 200 | 2/2 | ✔ |
+| API-27 | Kapat (bakiye 0) → 200, CLOSED | POST | 200 | 200 | 2/2 | ✔ (eski sürüm, aşağıdaki nota bak) |
 | API-28 | Kapat (olmayan hesap) → 404 | POST | 404 | 404 | 1/1 | ✔ |
 
-**Toplam:** 29 istek · 23 geçti · 6 kaldı
+**Toplam:** 28 istek · 22 geçti · 6 kaldı
+
+> Not (03.12.2026): Bu koşum 25.11.2026'da koleksiyonun eski sürümüyle yapıldı. O sürümde API-27'nin ön betiği
+> `pm.sendRequest` ile yardımcı bir istek attığı için newman özeti API-27'yi iki kez listelemişti (29 satır); burada bir
+> kez sayıldı. Ayrıca eski API-27 tam bakiyeyi çekip kapatıyordu ve H-06 + H-08 yüzünden **yanlış sebeple yeşildi**
+> (hata maskeleme). Düzeltilmiş koleksiyon yerelde koşuldu (`yerel-ozet.md`); canlıda yeniden koşmak için portaldan
+> örnek başlatılıp aynı koleksiyon canlı Environment ile çalıştırılır.

@@ -18,7 +18,9 @@
 > | Statik analiz (Checkstyle + PMD) | CI, `docs/statik/pmd-bulgular.md` |
 >
 > Sonuç: `@hata` dışı 159 test yeşil, `@hata` etiketli 67 koşumun 56'sı kırmızı, **15 hata (H-01 … H-15)**.
-> `src/main`'e yalnızca TDD özelliği eklendi, kasıtlı hatalar düzeltilmedi. Yerelde Maven yoksa `mvn` yerine `./mvnw` (Windows: `mvnw.cmd`).
+> `src/main`'e yalnızca TDD özelliği eklendi, kasıtlı hatalar düzeltilmedi.
+> **Teslim:** ödev PDF'ine göre **18 Aralık 2026 Cuma**, rapor BYS üzerinden (aşağıdaki şablon metni 20 Aralık der; erken olan esas alındı).
+> Aşağıdaki şablon metnindeki "gövdeleri `// TODO` olan" iskelet metotların hepsi dolduruldu. Yerelde Maven yoksa `mvn` yerine `./mvnw` (Windows: `mvnw.cmd`).
 
 BankAccount API, hesap açma, para yatırma/çekme, hesaplar arası transfer, hesap dondurma/kapatma
 ve aylık faiz hesaplama işlemlerini sunan basit bir banka hesap yönetim REST servisidir. Uygulama

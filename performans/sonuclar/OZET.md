@@ -17,7 +17,7 @@ Senaryolar sırayla koşar: S1 → S2 → S3 → tearDown (tutarlılık kontroll
 | S2 transfer A→B (10 TL) | 20 × 30 sn (iki yön) | 2.482 | 3,7 | 6 | 83,0 | 10,31 |
 | S2 transfer B→A (10 TL) | | 2.473 | 3,7 | 6 | 83,0 | 9,34 |
 | S3 hesap aç | 20 × 10 | 200 | 1,8 | 3 | 103,8 | 0,00 |
-| **Toplam** | | **18.194** | **3** | | **196,0** | **2,69** |
+| **Toplam** | | **18.194** | **3,2** | | **197,3** | **2,69** |
 
 ### Tutarlılık kontrolleri (tearDown)
 

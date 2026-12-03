@@ -109,7 +109,8 @@ kanıt değildir: her şüphe bir testle doğrulandı.
 ## 2. Kara Kutu Test Vakaları
 
 Testler yalnızca Gereksinimlerden tasarlandı (kod okunmadan). Konum: `src/test/java/tr/edu/sakarya/bil002/blackbox/`.
-**Gerçekleşen** sütunu hocanın kodunun (şablon, yerel) sonucudur; canlı servis sonuçları birebir aynıdır. Her reddedilen
+**Gerçekleşen** sütunu hocanın kodunun (şablon, yerel) sonucudur. HTTP katmanındaki EP/BVA/KT/ST-01…23/EZ testleri 25.11'de
+canlı serviste de koşuldu ve aynı sonucu verdi (Bölüm 6.3); KK testleri ve ST-24 yalnızca yerelde koşuldu. Her reddedilen
 işlemde ayrıca bakiye/durumun değişmediği (G-4) doğrulandı. Gereksinim → test eşlemesi: her test metodunun üstünde R-x.y
 yorumu ve `@DisplayName`'de Test ID var.
 
@@ -365,7 +366,8 @@ adımlar API'yi HTTP ile çağırır. Hata yakalayan senaryolar `@hata` etiketli
 
 **MockMvc** (`AccountControllerIntegrationTest` şablon iskeleti dahil, `TransactionControllerIntegrationTest`): **28 test**
 (MVC-xx). 12 endpoint'in hepsi için en az bir başarılı ve bir hatalı istek; durum kodu ve JSON gövdesi (§7 hata biçimi
-dahil) doğrulanır. Hata yakalayan doğrulamalar ayrı metotlarda: 21 ✔, 7 `@hata` ✘
+dahil) doğrulanır (`GET /api/accounts` hariç: gereksinim bu uç nokta için bir hata durumu tanımlamıyor, liste her zaman
+200 döner; bu yüzden yalnızca başarılı istek test edildi). Hata yakalayan doğrulamalar ayrı metotlarda: 21 ✔, 7 `@hata` ✘
 (`getAccount_bulunamayan_404Donmeli` H-01, MVC-02 H-02, MVC-13 H-04, MVC-23 H-09, MVC-26 H-08, MVC-15c H-11, MVC-16 H-12).
 
 ### 6.2 Postman
@@ -420,9 +422,13 @@ uymadığı sistematik biçimde denendi. Her senaryoda yeni hesap açıldı. Tok
 
 | Ne koşuldu (25.11.2026) | Nasıl | Sonuç |
 |---|---|---|
-| Bütün HTTP tabanlı test takımı (kara kutu, BDD, duman) | `mvnw test -Dhedef=canli` (aynı testler, adres canlı) | 112 test: 86 ✔, **26 `@hata` ✘**. Ayrıntı: [docs/canli/canli-kosum-25-11-2026.md](canli/canli-kosum-25-11-2026.md) |
+| O günkü HTTP tabanlı JUnit takımı (EP, BVA, KT, ST-01…23, EZ, duman) | `mvnw test -Dhedef=canli` (aynı testler, adres canlı) | 112 test: 86 ✔, **26 `@hata` ✘**. Ayrıntı: [docs/canli/canli-kosum-25-11-2026.md](canli/canli-kosum-25-11-2026.md) |
 | Postman koleksiyonu | newman, canlı Environment | 6 ✘ (H-01, H-02, H-04, H-08, H-09, H-12) |
 | JMeter yük ve eşzamanlılık | S1, S2, S3 + tutarlılık kontrolleri | H-13, H-14 (Bölüm 7) |
+
+**Canlıda koşulmayanlar (dürüstlük notu):** BDD senaryoları, servis katmanı testleri (KK, beyaz kutu), MockMvc ve TDD testleri
+canlı koşumdan sonra yazıldı ya da doğası gereği yereldir (MockMvc ve servis testleri uygulamanın içinden çalışır); bunlar
+yalnızca yerelde koşuldu. BDD adımları HTTP ile çalıştığı için canlıya da koşulabilir (`-Dhedef=canli`).
 
 **Bulgular:** Canlıda sapan her davranış Bölüm 9'da kanıtlı bir hata kaydı olarak yer alıyor (H-01 … H-14). Şablon gelince
 aynı testler hocanın koduna karşı yerelde koşuldu: canlıda kırmızı olan her test yerelde de kırmızı, yeşil olanlar yeşil.
@@ -451,15 +457,17 @@ yerelde de koşuldu. Sonuçlar ve yorum: [performans/sonuclar/OZET.md](../perfor
 
 | Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
 |---|---|---|---|---|---|
-| S1 yatırma (1 TL) + bakiye sorgulama, 60 sn | 50 | 779 | 1.308 | 42,1 | 0,00 |
-| S2 karşılıklı transfer (10 TL), 30 sn | 20 | 989 | 3.263 | 15,0 | 2,10 |
+| S1 yatırma (1 TL) + bakiye sorgulama, 60 sn | 50 | 779 | 1.308 | 43,1 (21,2 + 21,9) | 0,00 |
+| S2 karşılıklı transfer (10 TL), 30 sn | 20 | 989 | 3.263 | 15,7 (8,2 + 7,5) | 2,10 |
 | S3 hesap açma (20 × 10) | 20 | 608 | 1.291 | 15,6 | 0,00 |
 
 | Kontrol (tearDown, JSR223 Groovy) | Beklenen | Gerçekleşen | Sonuç |
 |---|---|---|---|
 | S1: son bakiye = başarılı yatırma × 1 TL | 1.447 TL | **1.324 TL** (123 TL kayıp; 1.447 SUCCESS kayıt var, 112 kayıt grubu aynı `balanceAfter`'ı taşıyor) | ✘ H-13 |
-| S2: transferler 200 dönmeli, A + B = 20.000 | 0 × 500, 20.000 | **11 transfer 500** (525'ten); bu koşumda toplam korundu, ek küçük patlamalarda 10.010 / 9.990 ölçüldü | ✘ H-14 |
+| S2: transferler 200 dönmeli, A + B = 20.000 | 0 × 500, 20.000 | **11 transfer 500** (525'ten). Bu koşumda toplam korundu (KONTROL S2b ✔); toplamın bozulduğu canlıda JUnit EZ-02 ile görüldü (iki doğrulaması da kırmızı, `docs/canli/`) | ✘ H-14 |
 | S3: 200 hesabın numarası benzersiz | 200 | 200 benzersiz, biçim hatası yok | ✔ |
+
+_Throughput, iki tabloda da JMeter'ın `html/statistics.json` dosyasındaki etiket throughput'larının senaryo içindeki toplamıdır. Canlı toplam: 3.598 istek, %0,33 hata, 30,3 istek/sn._
 
 ### 7.2 Yerel (hocanın kodu, karşılaştırma)
 
@@ -468,6 +476,8 @@ yerelde de koşuldu. Sonuçlar ve yorum: [performans/sonuclar/OZET.md](../perfor
 | S1 yatırma (1 TL) + bakiye sorgulama, 60 sn | 50 | 3,1 | 5 | 218 (109 + 109) | 0,00 |
 | S2 karşılıklı transfer (10 TL), 30 sn | 20 | 3,7 | 6 | 166 (83 + 83) | 9,83 |
 | S3 hesap açma (20 × 10) | 20 | 1,8 | 3 | 103,8 | 0,00 |
+
+Toplam: 18.194 istek, ortalama 3,2 ms, 197,3 istek/sn, %2,69 hata.
 
 Tutarlılık: S1 6.529 başarılı yatırma → bakiye **3.280 TL** (H-13) · S2 4.955 transferden **487'si 500**, toplam 20.000 yerine
 **19.870** (H-14) · S3 200 benzersiz ✔. Uygulama logunda 500'lerin sebebi: `CannotAcquireLockException: Deadlock detected`.
@@ -512,8 +522,18 @@ Ekran görüntüsü: commit `6e835db`, çalışma #18, durum **Success**, 4 arti
 1 error / Process completed with exit code 1" notu, `continue-on-error` ile çalışan **@hata adımından** gelir: o adımda
 testlerin kırmızı olması beklenir ve pipeline'ı bozmaz.
 
-Son commit'te pipeline yeşil. Summary sayfasındaki özet: **Toplam 67 · Hatayı yakalayan (kırmızı) 56 · Geçen 11**
-(geçen 11, parametreli BVA/EP tablolarında `@hata` etiketli metodun doğru çalışan satırlarıdır).
+Son commit'te pipeline yeşil. Summary sayfasındaki `@hata` özeti (çalışma #20, commit `c7ba224`; CI'daki "Bulunan hata
+testlerinin özeti" adımının `GITHUB_STEP_SUMMARY`'ye yazdığı metin, adımın logundaki `@hata testleri: toplam=67, kirmizi=56`
+satırıyla aynı):
+
+> **Bulunan hata testleri (@hata)**
+> - Toplam: **67**
+> - Hatayı yakalayan (kırmızı): **56**
+> - Geçen (hata artık yakalanmıyor olabilir): **11**
+
+_Summary bloğu GitHub'da yalnızca giriş yapmış kullanıcılara görünüyor; ekran görüntüsü giriş yapılarak eklenebilir._
+"Geçen 11" bir eksik değil: bunlar parametreli BVA/EP tablolarında `@hata` etiketli metodun doğru çalışan satırlarıdır
+(etiket metoda konduğu için tablonun bütün satırlarına geçer).
 
 ## 9. Bulunan Hatalar
 
@@ -542,8 +562,8 @@ testlerle bulunmuştu; H-15 şablon kodu üzerindeki beyaz kutu çalışmasında
 > H-13 ve H-14 **evet, yalnızca eşzamanlı yük altında** (canlıda ve yerelde).
 >
 > **Etki seviyeleri** ödev tanımına göre verildi: Kritik = para kaybı / yanlış bakiye (H-04, H-13, H-14; H-08'de R-7.2'nin kendisi
-> "müşterinin parası kaybolmamalıdır" dediği için Kritik), Yüksek = yasaklı işleme izin (H-02, H-10, H-11, H-12, H-15'te izinli
-> işlemin kalıcı olarak engellenmesi), Orta = sınırda yanlış davranış / yanlış hata kodu, Düşük = kayıt eksiği.
+> "müşterinin parası kaybolmamalıdır" dediği için Kritik), Yüksek = yasaklı işleme izin (H-02, H-10, H-11, H-12, H-15'te "Her gün limit sıfırlanır" kuralı
+> atlanıyor ve izinli çekim kalıcı olarak engelleniyor), Orta = sınırda yanlış davranış / yanlış hata kodu, Düşük = kayıt eksiği.
 
 ### H-01: Olmayan hesap sorgusu 404 yerine 200 dönüyor
 | Alan | İçerik |
@@ -680,7 +700,7 @@ testlerle bulunmuştu; H-15 şablon kodu üzerindeki beyaz kutu çalışmasında
 |---|---|
 | İhlal edilen gereksinim | G-5 (atomiklik), R-4.6, §7 (500 yalnızca beklenmeyen durumda) |
 | Yeniden üretme | İki hesap arasında aynı anda karşılıklı 10 TL transferler (JMeter S2: 20 kullanıcı × 30 sn; JUnit EZ-02: 60 paralel istek) |
-| Beklenen / Gerçekleşen | Toplam sabit kalmalı (G-5), bakiyesi yeten geçerli transferler gerçekleşmeli (R-4.6) / **Asıl ihlal: toplam bozuluyor** (para yoktan var oluyor ya da kayboluyor): JMeter yerel 20.000 yerine **19.870**, JUnit 10.000 yerine **10.030**, canlıda 10.010 / 9.990. Ayrıca geçerli transferler reddediliyor: JMeter yerel 4.955 transferden **487'si 500**, canlıda 525'ten 11'i, JUnit 60'tan 24'ü. 500'ün sebebi uygulama logunda `CannotAcquireLockException: Deadlock detected` (iki hesap ters sırada kilitleniyor). Sayılar koşumdan koşuma değişir |
+| Beklenen / Gerçekleşen | Toplam sabit kalmalı (G-5), bakiyesi yeten geçerli transferler gerçekleşmeli (R-4.6) / **Asıl ihlal: toplam bozuluyor** (para yoktan var oluyor ya da kayboluyor): JMeter yerel 20.000 yerine **19.870**, JUnit 10.000 yerine **10.030**; canlıda EZ-02'nin toplam doğrulaması da kırmızı (`docs/canli/`). Ayrıca geçerli transferler reddediliyor: JMeter yerel 4.955 transferden **487'si 500**, canlıda 525'ten 11'i, JUnit 60'tan 24'ü. 500'ün sebebi uygulama logunda `CannotAcquireLockException: Deadlock detected` (iki hesap ters sırada kilitleniyor). Sayılar koşumdan koşuma değişir |
 | Yakalayan test | `EszamanlilikTest.ez02_esZamanliTransfer_toplamKorunmali`, JMeter S2 + tearDown "KONTROL S2b" |
 | Teknik / Etki | Performans (JMeter), eşzamanlılık testi / **Kritik** (yanlış bakiye) |
 | Sadece canlıda / yük altında mı? | **Evet, yalnızca eşzamanlı yük altında** |
