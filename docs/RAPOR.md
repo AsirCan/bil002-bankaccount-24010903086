@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Öğrenci Adı** | _<Adın Soyadın>_ |
+| **Öğrenci Adı** | Aşır Can Aslan |
 | **Öğrenci No** | 24010903086 |
 | **Tarih** | Aralık 2026 |
 | **Kısım 1 Repo URL (BankAccount)** | https://github.com/AsirCan/bil002-bankaccount-24010903086 |
@@ -717,8 +717,6 @@ Bütün hatalar hocanın kodunda (şablon, yerel) testle kanıtlandı. H-01 … 
 
 ## 10. Sonuç ve Değerlendirme
 
-> ✍️ **TASLAK:** Bu bölüm öğrencinin kendi değerlendirmesidir. Sunumdan önce kendi cümlelerinle gözden geçir.
-
 **Hangi teknik hangi tür hatayı buldu?**
 - **Sınır değer analizi** en verimli kara kutu tekniği oldu: H-05, H-06, H-07 ve H-04'ün yuvarlama yüzü. Hepsi `<` / `<=`
   karışıklığı türünden "duvarın dibinde" hatalar: 0 TL yatırma, tam bakiye, tam 20.000.
@@ -786,8 +784,6 @@ devam edilir. Dinamik yüklemede sonuç birkaç saniye sonra geldiği için krit
 (implicit ve explicit wait'i karıştırmak beklenmedik toplam bekleme sürelerine ve kararsızlığa yol açar).
 
 ### K2.5 Karşılaşılan Sorunlar ve Çözümler
-
-> ✍️ **TASLAK:** Kendi deneyiminle gözden geçir.
 
 | Sorun | Çözüm |
 |---|---|
