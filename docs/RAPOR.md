@@ -8,10 +8,7 @@
 | **Kısım 1 Repo URL (BankAccount)** | https://github.com/AsirCan/bil002-bankaccount-24010903086 |
 | **Kısım 2 Repo URL (Selenium + Cucumber)** | https://github.com/AsirCan/bil002-selenium-24010903086 |
 
-> Bu rapor BYS üzerinden teslim edilir. Son teslim: **18 Aralık 2026 Cuma** (ödev PDF'i; şablon reposundaki
-> [ODEV_REHBERI.md](ODEV_REHBERI.md) 20 Aralık diyor, erken olan tarih esas alındı). Repo public, Issues açık.
-> Bölüm 1–10 Kısım 1'i, en sondaki Kısım 2 başlığı Selenium/Cucumber çalışmasını kapsar.
-> Canlı servis kabul ve keşif testi (ödev 5.9): **Bölüm 6.3**.
+> Aşağıdaki Bölüm 1–10 Kısım 1'i, en sondaki Kısım 2 başlığı ise Selenium/Cucumber çalışmasını kapsar.
 
 ## Proje yapısı hakkında not
 
