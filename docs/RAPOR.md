@@ -522,7 +522,7 @@ Ekran görüntüsü: commit `6e835db`, çalışma #18, durum **Success**, 4 arti
 1 error / Process completed with exit code 1" notu, `continue-on-error` ile çalışan **@hata adımından** gelir: o adımda
 testlerin kırmızı olması beklenir ve pipeline'ı bozmaz.
 
-Son commit'te pipeline yeşil. Summary sayfasındaki `@hata` özeti (çalışma #20, commit `c7ba224`; CI'daki "Bulunan hata
+Son commit'te pipeline yeşil. Summary sayfasındaki `@hata` özeti (çalışma #23, commit `72bfeb2`; CI'daki "Bulunan hata
 testlerinin özeti" adımının `GITHUB_STEP_SUMMARY`'ye yazdığı metin, adımın logundaki `@hata testleri: toplam=67, kirmizi=56`
 satırıyla aynı):
 
@@ -531,7 +531,9 @@ satırıyla aynı):
 > - Hatayı yakalayan (kırmızı): **56**
 > - Geçen (hata artık yakalanmıyor olabilir): **11**
 
-_Summary bloğu GitHub'da yalnızca giriş yapmış kullanıcılara görünüyor; ekran görüntüsü giriş yapılarak eklenebilir._
+![CI Summary](img/ci-summary.png)
+
+_Summary bloğu GitHub'da yalnızca giriş yapmış kullanıcılara görünüyor; bu yüzden ekran görüntüsü eklendi._
 "Geçen 11" bir eksik değil: bunlar parametreli BVA/EP tablolarında `@hata` etiketli metodun doğru çalışan satırlarıdır
 (etiket metoda konduğu için tablonun bütün satırlarına geçer).
 
